@@ -1,0 +1,14 @@
+{
+  "name": "minerace",
+  "version": "1.0.0",
+  "description": "Balance-model blockchain from scratch: Proof of Work mining, server bots, a custom bot, a browser DApp with an SVG explorer, and a local AI agent.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "elliptic": "^6.5.4",
+    "express": "^4.18.2"
+  }
+}

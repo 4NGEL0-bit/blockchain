@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MineRace</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>⛏ MineRace</h1>
+    <div id="chain-status">Chain: <span id="status-text">loading...</span></div>
+  </header>
+
+  <div class="layout">
+
+    <!-- LEFT PANEL -->
+    <aside class="panel" id="left-panel">
+
+      <section class="card" id="wallet-section">
+        <h2>💳 Wallet</h2>
+        <button id="btn-new-wallet">New Wallet</button>
+        <div id="wallet-list"></div>
+        <div id="wallet-info" style="display:none">
+          <p><b>Address:</b> <span id="wallet-address" class="mono truncate"></span></p>
+          <p><b>Balance:</b> <span id="wallet-balance">0</span> coins</p>
+          <p><b>Available:</b> <span id="wallet-available">0</span> coins</p>
+        </div>
+      </section>
+
+      <section class="card" id="tx-section">
+        <h2>📤 Send Transaction</h2>
+        <label>To (address):</label>
+        <input id="tx-to" type="text" placeholder="Recipient public key" />
+        <label>Amount:</label>
+        <input id="tx-amount" type="number" min="1" placeholder="Coins" />
+        <button id="btn-send-tx">Sign &amp; Send</button>
+        <div id="tx-result"></div>
+      </section>
+
+      <section class="card" id="mine-section">
+        <h2>⛏ Mining</h2>
+        <button id="btn-mine">Mine Block</button>
+        <button id="btn-stop-mine" disabled>Stop</button>
+        <div id="mine-status">Idle</div>
+        <div id="mine-nonce" class="mono">Nonce: —</div>
+        <div id="mine-result"></div>
+      </section>
+
+      <section class="card" id="chat-section">
+        <h2>🤖 AI Agent</h2>
+        <div id="chat-log"></div>
+        <input id="chat-input" type="text" placeholder="Ask about the chain..." />
+        <button id="btn-chat">Ask</button>
+      </section>
+
+    </aside>
+
+    <!-- RIGHT PANEL -->
+    <main class="panel" id="right-panel">
+
+      <section class="card" id="explorer-section">
+        <h2>🔗 Blockchain Explorer</h2>
+        <div id="chain-svg-wrap">
+          <svg id="chain-svg" width="100%" height="200"></svg>
+        </div>
+        <div id="block-detail" style="display:none">
+          <h3>Block <span id="detail-index"></span></h3>
+          <p><b>Hash:</b> <span id="detail-hash" class="mono"></span></p>
+          <p><b>Miner:</b> <span id="detail-miner" class="mono"></span></p>
+          <p><b>Nonce:</b> <span id="detail-nonce"></span></p>
+          <p><b>Txs:</b> <span id="detail-txs"></span></p>
+        </div>
+      </section>
+
+      <section class="card" id="leaderboard-section">
+        <h2>🏆 Leaderboard</h2>
+        <table id="leaderboard-table">
+          <thead><tr><th>Miner</th><th>Blocks</th><th>Earnings</th></tr></thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </section>
+
+      <section class="card" id="mempool-section">
+        <h2>📋 Mempool</h2>
+        <div id="mempool-list">No pending transactions</div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/elliptic@6.5.4/dist/elliptic.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
