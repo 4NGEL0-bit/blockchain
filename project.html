@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>btckit — Project</title>
+<meta name="description" content="btckit — a from-scratch Bitcoin toolkit: secp256k1/ECDSA, addresses, transactions, HD wallets and a mini UTXO + proof-of-work blockchain. Presented with live demos. Part of the G.M.I portfolio.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+:root{
+  --bg0:#0e1014; --ink:#f3ece2; --muted:#b1a593; --faint:#7d7263;
+  --accent:#f7931a; --accent2:#ffcf5c; --accent3:#5b8def; --accent-deep:#c96f10;
+  --glass:rgba(26,22,16,.58); --glass-solid:#16130e; --glassborder:rgba(247,147,26,.2);
+  --line:rgba(255,255,255,.07);
+  --good:#4fc98a; --bad:#ff6b6b; --warn:#f0a94a;
+  --code-bg:rgba(8,6,3,.85); --code-ink:#eadfce; --code-key:#f7931a; --code-str:#ffcf5c; --code-num:#88c0ff; --code-com:#6b6150;
+  --mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --topbar:62px;
+}
+:root[data-theme="light"]{
+  --bg0:#f6f1e9; --ink:#241c12; --muted:#6b5f4d; --faint:#9c8f7b;
+  --glass:rgba(255,252,247,.72); --glass-solid:#fffdf9; --glassborder:rgba(201,111,16,.26);
+  --line:rgba(60,45,25,.1); --code-bg:rgba(20,14,6,.93); --code-com:#9a8c74;
+  --accent:#cf7510; --accent2:#b9860b; --accent3:#2f6ad0; --accent-deep:#a85d08;
+}
+body{background:var(--bg0);color:var(--ink);font:15.5px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+#bg{position:fixed;inset:0;z-index:-2;display:block}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(130% 100% at 50% -10%,transparent 50%,rgba(0,0,0,.6) 100%)}
+:root[data-theme="light"] body::after{background:radial-gradient(130% 100% at 50% -10%,transparent 60%,rgba(60,40,10,.1) 100%)}
+code,pre,.mono{font-family:var(--mono)}
+a{color:var(--accent);text-decoration:none}
+::selection{background:var(--accent);color:#1a1205}
+*{scrollbar-width:thin;scrollbar-color:var(--accent-deep) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{border-radius:10px;border:2px solid transparent;background-clip:padding-box;background-color:var(--accent-deep)}
+svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.12em}
+.topbar{height:var(--topbar);display:flex;align-items:center;gap:14px;padding:0 18px;position:relative;z-index:40;background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;flex-shrink:0}
+.brand .mark{width:36px;height:36px;border-radius:9px;background:var(--accent3);color:#fff;display:grid;place-items:center;font:800 13px/1 var(--mono);box-shadow:0 0 0 1px rgba(0,0,0,.25),0 8px 22px -8px var(--accent3)}
+.brand .wm{font:650 15px/1.05 var(--sans);letter-spacing:-.01em}
+.brand .wm small{display:block;font:500 10px/1.3 var(--mono);color:var(--faint);letter-spacing:.03em;margin-top:2px}
+.partnav{display:flex;gap:7px;align-items:center;overflow-x:auto;flex:1;scrollbar-width:none;padding:0 4px}
+.partnav::-webkit-scrollbar{display:none}
+.partnav .pill{flex-shrink:0;padding:7px 13px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;font:600 12.5px/1 var(--sans);letter-spacing:.01em;white-space:nowrap;transition:all .18s}
+.partnav .pill:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.partnav .pill.active{color:#1a1205;background:linear-gradient(180deg,var(--accent),var(--accent-deep));border-color:transparent;font-weight:700;box-shadow:0 6px 16px -8px var(--accent)}
+.topbar .right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.sibs{display:flex;gap:4px}
+.sibs a{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;font:600 12px/1 var(--sans);white-space:nowrap}
+.sibs a:hover{color:var(--ink);border-color:var(--glassborder)}
+.iconbtn{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;flex-shrink:0}
+.iconbtn:hover{color:var(--ink);border-color:var(--glassborder)}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer;font:600 13px/1 var(--sans);transition:transform .08s,border-color .15s,background .15s}
+.btn:hover{border-color:var(--glassborder);background:rgba(255,255,255,.07)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,var(--accent),var(--accent-deep));color:#1a1205;border-color:transparent;font-weight:700;box-shadow:0 8px 22px -10px var(--accent)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.stage{height:calc(100% - var(--topbar));position:relative}
+.reading{height:100%;min-width:0;overflow:hidden;display:flex;flex-direction:column}
+.content{flex:1;overflow-y:auto;padding:44px clamp(28px,5vw,80px) 110px}
+.content-inner{max-width:900px;margin:0 auto}
+.sec{position:relative}
+.sec + .sec{margin-top:40px;padding-top:44px;border-top:1px solid var(--line)}
+.lesson-head{position:relative;margin-bottom:28px}
+.lesson-head .ghostnum{position:absolute;right:-6px;top:-30px;font:800 clamp(80px,13vw,150px)/.8 var(--mono);color:rgba(91,141,239,.08);pointer-events:none;user-select:none;z-index:0}
+.lesson-head .crumb{position:relative;z-index:1;display:flex;align-items:center;gap:9px;font:600 12px/1 var(--mono);color:var(--muted);margin-bottom:16px}
+.lesson-head .crumb .dot{width:3px;height:3px;border-radius:50%;background:var(--faint)}
+.lesson-head h1{position:relative;z-index:1;font:680 clamp(30px,4.4vw,50px)/1.06 var(--sans);letter-spacing:-.03em;margin:0}
+.lesson-body{font-size:16px}
+.lesson-body h2{font:650 23px/1.25 var(--sans);letter-spacing:-.015em;margin:34px 0 12px}
+.lesson-body h3{font:600 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--accent-deep);margin:24px 0 8px}
+.lesson-body p{margin:13px 0}
+.lesson-body ul,.lesson-body ol{margin:13px 0 13px 22px;padding:0}
+.lesson-body li{margin:7px 0}.lesson-body li::marker{color:var(--accent-deep)}
+.lesson-body code{background:rgba(247,147,26,.12);color:var(--accent);padding:1px 6px;border-radius:5px;font-size:13.5px}
+:root[data-theme="light"] .lesson-body code{color:var(--accent-deep)}
+.lesson-body b{color:var(--ink)}
+.note{border-left:2px solid var(--accent2);background:linear-gradient(90deg,rgba(255,207,92,.1),transparent);padding:13px 17px;border-radius:0 10px 10px 0;margin:18px 0}
+.note.warn{border-color:var(--warn);background:linear-gradient(90deg,rgba(240,169,74,.1),transparent)}
+.note.bad{border-color:var(--bad);background:linear-gradient(90deg,rgba(255,107,107,.1),transparent)}
+.note.key{border-color:var(--accent);background:linear-gradient(90deg,rgba(247,147,26,.12),transparent)}
+table.tbl{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table.tbl th,table.tbl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.tbl tr:last-child td{border-bottom:0}table.tbl th:last-child,table.tbl td:last-child{border-right:0}
+table.tbl th{background:rgba(247,147,26,.07);font:600 12px/1.3 var(--mono);color:var(--accent-deep);text-transform:uppercase;letter-spacing:.05em}
+.codeblock{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;margin:18px 0;overflow:hidden}
+.codeblock .cbhead{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.06)}
+.codeblock .cbhead::before{content:"";width:38px;height:9px;background:radial-gradient(circle 4px at 4px 4px,#ff5f57 50%,transparent 52%),radial-gradient(circle 4px at 18px 4px,#febc2e 50%,transparent 52%),radial-gradient(circle 4px at 32px 4px,#28c840 50%,transparent 52%)}
+.codeblock .cbhead .t{color:var(--faint);font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.codeblock pre{margin:0;padding:16px 18px;color:var(--code-ink);font:13px/1.7 var(--mono);overflow:auto;white-space:pre}
+.tok-key{color:var(--code-key);font-weight:600}.tok-str{color:var(--code-str)}.tok-num{color:var(--code-num)}.tok-com{color:var(--code-com);font-style:italic}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px;background:rgba(255,255,255,.02)}
+.kpi .v{font:800 22px/1 var(--sans);color:var(--accent)}.kpi .k{font:600 11px/1.3 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+.demo{margin:20px 0;background:var(--code-bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.demo .dt{font:700 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:10px}
+.demo input[type=text]{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:9px;color:var(--ink);font:13.5px/1.6 var(--mono);padding:10px 12px}
+.pipe{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.pstep{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02)}
+.pstep .pn{flex-shrink:0;width:26px;height:26px;border-radius:7px;background:color-mix(in srgb,var(--accent) 18%,transparent);border:1px solid var(--accent);color:var(--accent);display:grid;place-items:center;font:800 12px/1 var(--mono)}
+.pstep .pt{font:700 12px/1.3 var(--sans)}.pstep .pv{font:11.5px/1.5 var(--mono);color:var(--accent2);word-break:break-all;margin-top:3px}
+.pstep .pd{font:11px/1.4 var(--sans);color:var(--faint);margin-top:3px}
+.mine .controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 10px}
+.mine input[type=range]{accent-color:var(--accent)}
+.mine .stat{font:13px/1.6 var(--mono);color:var(--muted);margin-top:8px}.mine .stat b{color:var(--ink)}
+.mine .found{color:var(--good);font-weight:700}.zeros{color:var(--accent)}
+.cs .controls{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.cs .bal{display:flex;gap:14px;flex-wrap:wrap;font:13px/1 var(--mono);margin-bottom:10px}
+.cs .bal b{color:var(--ink)}
+.cs .blocks{display:flex;gap:8px;flex-wrap:wrap}
+.cs .blk{border:1px solid var(--accent);border-radius:9px;padding:8px 10px;background:color-mix(in srgb,var(--accent) 9%,transparent);font:11px/1.4 var(--mono);min-width:92px}
+.cs .blk small{color:var(--faint)}
+.cs .blk.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.cs .log{font:11.5px/1.6 var(--mono);color:var(--muted);margin-top:10px;max-height:110px;overflow:auto;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.repo{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--glassborder);border-radius:10px;padding:10px 14px;font:600 13px/1 var(--mono);color:var(--ink);background:rgba(247,147,26,.08)}
+.step{display:flex;gap:14px;margin:14px 0;align-items:flex-start}
+.step .sn{flex-shrink:0;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--accent) 18%,transparent);border:1px solid var(--accent);color:var(--accent);display:grid;place-items:center;font:800 13px/1 var(--mono)}
+.step .st{flex:1}.step .st b{color:var(--ink)}
+@media(max-width:900px){ .partnav{display:none} .brand .wm{display:none} .content{padding:30px 20px 100px} .sibs a span{display:none} }
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="topbar">
+  <div class="brand"><span class="mark">⬡</span><div class="wm">btckit<small>project · G.M.I</small></div></div>
+  <div class="partnav" id="partnav"></div>
+  <div class="right">
+    <div class="sibs">
+      <a href="index.html" title="Course"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5.5A2 2 0 0 1 6 4h12v15H6a2 2 0 0 0-2 2z"/></svg><span>Course</span></a>
+      <a href="https://github.com/4NGEL0-bit/academic-assistant" title="Solidity (smart contracts)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2l8 5v10l-8 5-8-5V7z"/></svg><span>Solidity</span></a>
+    </div>
+    <button class="iconbtn" id="themebtn" title="Toggle theme"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg></button>
+  </div>
+</div>
+<div class="stage" id="stage">
+  <main class="reading"><div class="content" id="content"><div class="content-inner" id="contentInner"></div></div></main>
+</div>
+<script>
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function escA(s){return esc(s).replace(/"/g,'&quot;');}
+var KW=/\b(def|return|class|from|import|if|else|for|while|in|self|assert|True|False|None|pip|install|python|pytest|docker|build|run|git|clone|cd|ruff)\b/g;
+function hlWords(s){return esc(s).replace(KW,'<span class="tok-key">$1</span>');}
+function hl(code){var re=/(#[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b0x[0-9a-fA-F]+\b|\b\d+\b)/g;var out='',last=0,m;
+  while((m=re.exec(code))){out+=hlWords(code.slice(last,m.index));if(m[1])out+='<span class="tok-com">'+esc(m[1])+'</span>';else if(m[2])out+='<span class="tok-str">'+esc(m[2])+'</span>';else if(m[3])out+='<span class="tok-num">'+esc(m[3])+'</span>';last=re.lastIndex;}
+  out+=hlWords(code.slice(last));return out;}
+function codeblock(code,title){return '<div class="codeblock"><div class="cbhead"><span class="t">'+(title||'python')+'</span></div><pre>'+hl(code)+'</pre></div>';}
+function stepn(nn,txt){return '<div class="step"><span class="sn">'+nn+'</span><div class="st">'+txt+'</div></div>';}
+
+/* SHA-256 (sync) */
+function _sha256(ascii){function rr(v,a){return (v>>>a)|(v<<(32-a));}var mp=Math.pow,maxW=mp(2,32),i,j,result='',words=[],bitLen=ascii.length*8;var hash=_sha256.h=_sha256.h||[],k=_sha256.k=_sha256.k||[],pc=k.length,comp={};
+  for(var cand=2;pc<64;cand++){if(!comp[cand]){for(i=0;i<313;i+=cand)comp[i]=cand;hash[pc]=(mp(cand,.5)*maxW)|0;k[pc++]=(mp(cand,1/3)*maxW)|0;}}
+  ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';for(i=0;i<ascii.length;i++){j=ascii.charCodeAt(i);if(j>>8)return;words[i>>2]|=j<<((3-i)%4)*8;}
+  words[words.length]=((bitLen/maxW)|0);words[words.length]=(bitLen);
+  for(j=0;j<words.length;){var w=words.slice(j,j+=16),oldHash=hash;hash=hash.slice(0,8);
+    for(i=0;i<64;i++){var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;}
+    for(i=0;i<8;i++)hash[i]=(hash[i]+oldHash[i])|0;}
+  for(i=0;i<8;i++)for(j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;result+=((b<16)?0:'')+b.toString(16);}return result;}
+function hexToBytes(hex){var s='';for(var i=0;i<hex.length;i+=2)s+=String.fromCharCode(parseInt(hex.substr(i,2),16));return s;}
+function utf8(s){return unescape(encodeURIComponent(s));}
+function sha256d(s){return _sha256(hexToBytes(_sha256(s)));}
+
+/* interactives */
+function pipeInit(){}
+var mineRAF=null;
+function mineInit(){
+  var root=document.getElementById('mn');if(!root)return;
+  var data=root.querySelector('input[type=text]'),diff=root.querySelector('input[type=range]'),diffv=root.querySelector('.diffv'),btn=root.querySelector('[data-k=mine]'),stat=root.querySelector('.stat');
+  diff.addEventListener('input',function(){diffv.textContent=diff.value;});
+  function stop(){if(mineRAF){cancelAnimationFrame(mineRAF);mineRAF=null;}btn.textContent='⛏ Mine';}
+  btn.onclick=function(){if(mineRAF){stop();return;}btn.textContent='■ Stop';var target='0'.repeat(+diff.value);var nonce=0,t0=performance.now();
+    function step(){for(var i=0;i<1500;i++){var hh=sha256d(utf8(data.value+':'+nonce));
+      if(hh.slice(0,target.length)===target){var dt=((performance.now()-t0)/1000).toFixed(2);
+        stat.innerHTML='Attempts: <b>'+nonce.toLocaleString()+'</b> &nbsp;·&nbsp; Time: <b>'+dt+'s</b><br><span class="found">✓ nonce '+nonce+'</span> → hash <span class="zeros">'+hh.slice(0,target.length)+'</span>'+hh.slice(target.length,24)+'…';stop();return;}
+      nonce++;}
+      stat.innerHTML='Mining… nonce <b>'+nonce.toLocaleString()+'</b> · target <span class="zeros">'+target+'</span>…';mineRAF=requestAnimationFrame(step);}
+    step();};
+}
+function chainInit(){
+  var root=document.getElementById('cs');if(!root)return;
+  var DIFF=3,blocks=[],bal={Alice:0,Bob:0},mem=[];
+  var balEl=root.querySelector('.bal'),blkEl=root.querySelector('.blocks'),log=root.querySelector('.log');
+  function line(t){var d=document.createElement('div');d.innerHTML=t;log.insertBefore(d,log.firstChild);}
+  function mine(miner){
+    var txs=mem.slice();txs.unshift({from:'(coinbase)',to:miner,amt:50});
+    var prev=blocks.length?blocks[blocks.length-1].hash:'0'.repeat(64);
+    var nonce=0,target='0'.repeat(DIFF),body=JSON.stringify(txs),hh;
+    do{hh=sha256d(utf8(blocks.length+prev+body+nonce));nonce++;}while(hh.slice(0,DIFF)!==target);
+    blocks.push({i:blocks.length,prev:prev,hash:hh,txs:txs,nonce:nonce-1});
+    mem.forEach(function(t){bal[t.from]-=t.amt;bal[t.to]=(bal[t.to]||0)+t.amt;});
+    bal[miner]+=50;mem=[];
+    line('⛏ block #'+(blocks.length-1)+' mined (nonce '+(nonce-1)+', hash '+hh.slice(0,6)+'…) — '+miner+' +50');
+    render();
+  }
+  function send(from,to,amt){if(bal[from]<amt){line('<span style="color:var(--bad)">✗ '+from+' has only '+bal[from]+'</span>');return;}mem.push({from:from,to:to,amt:amt});line('↪ queued: '+from+' → '+to+' '+amt+' (mine to confirm)');render();}
+  function tamper(){if(blocks.length<2){line('mine a couple of blocks first');return;}blocks[1].txs[0].amt=999;line('<span style="color:var(--bad)">✗ tampered block #1 — chain now invalid</span>');render();}
+  function valid(){for(var n=1;n<blocks.length;n++){if(blocks[n].prev!==blocks[n-1].hash)return false;
+    var body=JSON.stringify(blocks[n].txs);if(sha256d(utf8(blocks[n].i+blocks[n].prev+body+blocks[n].nonce)).slice(0,DIFF)!=='0'.repeat(DIFF))return false;}return true;}
+  function render(){
+    balEl.innerHTML='Balances: &nbsp; Alice <b>'+bal.Alice+'</b> &nbsp; Bob <b>'+bal.Bob+'</b> &nbsp;·&nbsp; mempool: <b>'+mem.length+'</b> &nbsp;·&nbsp; chain '+(valid()?'<b style="color:var(--good)">valid ✓</b>':'<b style="color:var(--bad)">INVALID ✗</b>');
+    blkEl.innerHTML=blocks.map(function(b){var ok=b.hash.slice(0,DIFF)==='0'.repeat(DIFF);return '<div class="blk'+(ok?'':' bad')+'">#'+b.i+'<br><small>'+b.hash.slice(0,8)+'…</small><br><small>'+b.txs.length+' tx · n'+b.nonce+'</small></div>';}).join('')||'<span style="color:var(--faint)">no blocks yet</span>';
+  }
+  root.querySelector('[data-k=mineA]').onclick=function(){mine('Alice');};
+  root.querySelector('[data-k=send]').onclick=function(){send('Alice','Bob',20);};
+  root.querySelector('[data-k=mineB]').onclick=function(){mine('Bob');};
+  root.querySelector('[data-k=tamper]').onclick=tamper;
+  render();
+}
+
+/* sections */
+var SECTIONS=[
+{id:'overview',part:'Phase 0 — Overview',module:'The project',title:'btckit — a Bitcoin toolkit from scratch',
+ body:`<p><b>btckit</b> builds the core of Bitcoin in Python, from the elliptic-curve math up — with <b>zero runtime dependencies</b>. Every step from a private key to a spendable address to a mined block is implemented directly and checked against the canonical Bitcoin test vectors, so nothing is a black box.</p>
+ <div class="kpis">
+   <div class="kpi"><div class="v">0</div><div class="k">Runtime deps</div></div>
+   <div class="kpi"><div class="v">secp256k1</div><div class="k">ECDSA from scratch</div></div>
+   <div class="kpi"><div class="v">BIP32/39/44</div><div class="k">HD wallets</div></div>
+   <div class="kpi"><div class="v">16 ✓</div><div class="k">Tests vs vectors</div></div>
+ </div>
+ <p>Four pieces, each the subject of the course it accompanies:</p>
+ <table class="tbl"><tr><th>Module</th><th>What it does</th></tr>
+ <tr><td><code>ecc</code> / <code>keys</code> / <code>addresses</code></td><td>secp256k1 + ECDSA, SEC/WIF, P2PKH (Base58Check) &amp; P2WPKH (Bech32)</td></tr>
+ <tr><td><code>transaction</code></td><td>Legacy P2PKH build, serialize, txid, SIGHASH_ALL signing</td></tr>
+ <tr><td><code>bip39</code> / <code>bip32</code> / <code>wallet</code></td><td>Mnemonics, HD derivation, BIP44 accounts</td></tr>
+ <tr><td><code>blockchain</code></td><td>UTXO ledger, proof-of-work, Merkle roots, mempool, tamper-evidence</td></tr></table>
+ <div class="note key"><b>Scroll through</b> to see each piece with its real code and a live demo. The counterpart smart-contract work (Ethereum/Solidity) is linked as <b>Solidity ↗</b> in the top bar.</div>`,
+ onRender:null},
+
+{id:'keys',part:'Phase 1 — Keys',module:'Keys & addresses',title:'Keys & addresses',
+ body:`<p>A private key is a 256-bit number; the public key is that number times the curve's generator point, <code>P = d·G</code> on secp256k1. The address is the public key pushed through a one-way, checksummed pipeline. btckit implements the curve math, Base58Check and Bech32 itself.</p>
+ <div class="demo" id="pp"><div class="dt">derivation pipeline · privkey = 1 (a Bitcoin test vector)</div>
+ <div class="pipe">
+   <div class="pstep"><span class="pn">1</span><div><div class="pt">Private key</div><div class="pv">0x0000000000000000000000000000000000000000000000000000000000000001</div></div></div>
+   <div class="pstep"><span class="pn">2</span><div><div class="pt">Public key = d·G (SEC compressed)</div><div class="pv">0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798</div></div></div>
+   <div class="pstep"><span class="pn">3</span><div><div class="pt">hash160 = RIPEMD160(SHA-256(pubkey))</div><div class="pv">751e76e8199196d454941c45d1b3a323f1433bd6</div></div></div>
+   <div class="pstep"><span class="pn">4</span><div><div class="pt">P2PKH (Base58Check)</div><div class="pv">1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH</div></div></div>
+   <div class="pstep"><span class="pn">5</span><div><div class="pt">P2WPKH (Bech32)</div><div class="pv">bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4</div></div></div>
+ </div></div>`
+ +codeblock(`from btckit.keys import PrivateKey
+from btckit.addresses import address_p2pkh, address_p2wpkh
+
+pk = PrivateKey(1)
+address_p2pkh(pk.pub)    # 1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH
+address_p2wpkh(pk.pub)   # bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4`,'python')
+ +`<div class="note">These values are asserted by the test suite — the from-scratch secp256k1 reproduces Bitcoin's canonical vectors exactly.</div>`,
+ onRender:pipeInit},
+
+{id:'tx',part:'Phase 2 — Transactions',module:'Spending',title:'Transactions & signing',
+ body:`<p>A transaction consumes UTXOs and creates new ones. Each input is authorised by an ECDSA signature over the transaction (SIGHASH_ALL), so no amount or recipient can change after signing. btckit builds, serializes, ids and signs legacy P2PKH transactions.</p>`
+ +codeblock(`tx = Tx(tx_ins=[TxIn(prev_txid, 0)],
+        tx_outs=[p2pkh_output(recipient_hash160, 90000)])
+tx.sign_input(0, key, prev_script_pubkey)   # ECDSA, RFC 6979
+tx.txid()                                    # 64-hex transaction id`,'python')
+ +`<div class="note key"><b>Verified:</b> a test extracts the signature from the produced scriptSig and checks it against the sighash and public key — the signing is provably correct, not just well-formed.</div>`,
+ onRender:null},
+
+{id:'hd',part:'Phase 3 — Wallet',module:'HD wallets',title:'HD wallet (BIP32/39/44)',
+ body:`<p>One mnemonic seeds a whole tree of keys. btckit implements BIP39 (mnemonic ↔ seed), BIP32 (HMAC-SHA512 derivation) and BIP44 paths — matched against the official vectors.</p>`
+ +codeblock(`from btckit.wallet import Wallet
+w = Wallet()              # fresh 12-word mnemonic
+w.mnemonic                 # back this up offline
+w.address(0)   # m/44'/0'/0'/0/0
+w.address(1)   # m/44'/0'/0'/0/1`,'python')
+ +`<table class="tbl"><tr><th>Vector</th><th>Checked</th></tr>
+ <tr><td>BIP39 seed (all-zero entropy + "TREZOR")</td><td>c55257c3…63b04 ✓</td></tr>
+ <tr><td>BIP32 master xprv/xpub (vector 1)</td><td>xprv9s21Zr… ✓</td></tr></table>`,
+ onRender:null},
+
+{id:'chain',part:'Phase 4 — Blockchain',module:'UTXO + PoW',title:'Mini blockchain — run it',
+ body:`<p>The <code>blockchain</code> module is a working UTXO chain: coins are unspent outputs, spends are signature-authorised, blocks commit transactions under a Merkle root and are sealed by proof-of-work. Drive a simplified in-browser mirror below — mine blocks, move coins, and try to tamper:</p>
+ <div class="demo cs" id="cs"><div class="dt">mini-chain · difficulty 3</div>
+   <div class="bal"></div>
+   <div class="controls"><button class="btn sm primary" data-k="mineA">⛏ Alice mines (+50)</button><button class="btn sm" data-k="send">Alice → Bob 20</button><button class="btn sm" data-k="mineB">⛏ Bob mines</button><button class="btn sm" data-k="tamper">tamper block #1</button></div>
+   <div class="blocks"></div>
+   <div class="log"></div>
+ </div>
+ <p>And a real proof-of-work search (double-SHA256, like the course):</p>
+ <div class="demo mine" id="mn"><div class="dt">proof-of-work</div>
+   <input type="text" value="block: alice→bob, coinbase→miner">
+   <div class="controls"><span style="font:600 12px/1 var(--mono);color:var(--muted)">Difficulty:</span><input type="range" min="1" max="5" value="4"><span class="diffv" style="font:700 13px/1 var(--mono);color:var(--accent)">4</span><button class="btn sm primary" data-k="mine">⛏ Mine</button></div>
+   <div class="stat">Press Mine.</div>
+ </div>`
+ +codeblock(`bc = Blockchain(difficulty=4)
+bc.mine_block(alice_addr)                 # coinbase reward -> Alice
+tx = Transaction([TxInput(utxo_txid, 0)],
+                 [TxOutput(bob_addr, 30_00000000)])
+tx.sign(alice)                             # ECDSA ownership proof
+bc.add_transaction(tx); bc.mine_block(alice_addr)
+bc.is_valid()                              # tamper-evident`,'python')
+ +`<div class="note warn"><b>The browser mirror is simplified</b> (trust-based ownership for the demo). The Python <code>blockchain</code> module enforces the full thing: each spend must carry an ECDSA signature whose public key hashes to the UTXO's address, or it is rejected — proven by the forgery test.</div>`,
+ onRender:function(){chainInit();mineInit();}},
+
+{id:'verify',part:'Phase 5 — Verify',module:'Quality',title:'Tested & verified',
+ body:`<p>Correctness here is not a claim — it is checked against the standards.</p>
+ <table class="tbl"><tr><th>Check</th><th>How</th></tr>
+ <tr><td>Addresses / keys</td><td>privkey=1 → canonical P2PKH + Bech32 vectors</td></tr>
+ <tr><td>ECDSA</td><td>deterministic (RFC 6979), low-S, verify rejects wrong key</td></tr>
+ <tr><td>BIP32 / BIP39</td><td>official vector 1 (xprv/xpub) + TREZOR seed vector</td></tr>
+ <tr><td>Blockchain</td><td>mining, balances, forgery rejected, tamper detected</td></tr></table>
+ <p>The suite runs in CI on every push (<code>ruff</code> + <code>pytest</code>) with no secrets needed, so the badge stays green.</p>
+ <div class="kpis">
+   <div class="kpi"><div class="v">16</div><div class="k">Tests passing</div></div>
+   <div class="kpi"><div class="v">ruff</div><div class="k">Lint clean</div></div>
+   <div class="kpi"><div class="v">CI</div><div class="k">Green on push</div></div>
+ </div>`,
+ onRender:null},
+
+{id:'reproduce',part:'Reproduce',module:'Run it yourself',title:'🛠️ Run it yourself',
+ body:`<p>Everything runs locally with the standard library.</p>`
+ +stepn('1','<b>Clone and install.</b>')
+ +codeblock(`git clone https://github.com/4NGEL0-bit/bitcoin.git
+cd bitcoin
+pip install -e ".[dev]"`,'bash')
+ +stepn('2','<b>Run the showcase</b> — HD wallet + mini-chain scenario.')
+ +codeblock(`python demo.py`,'bash')
+ +stepn('3','<b>Run the tests</b> (the vectors above) and the linter.')
+ +codeblock(`pytest -q
+ruff check .`,'bash')
+ +stepn('4','<b>Or via Docker.</b>')
+ +codeblock(`docker build -t btckit .
+docker run --rm btckit`,'bash')
+ +`<h2>Repository</h2>
+ <p><span class="repo"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>github.com/4NGEL0-bit/bitcoin</span></p>
+ <div class="note"><b>Learning toolkit</b> — it builds real mainnet/testnet addresses and transactions to show how Bitcoin works; it is not for custodying real funds. The concepts are taught in the <b>Course</b>; the smart-contract counterpart is the <b>Solidity</b> repo.</div>`,
+ onRender:null}
+];
+
+document.getElementById('themebtn').onclick=function(){var r=document.documentElement;var next=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',next);try{localStorage.setItem('btclab_theme',next);}catch(e){}};
+try{var t=localStorage.getItem('btclab_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}
+
+function partLabel(p){var s=String(p);var m=s.split(/[—-]/);return (m.length>1?m[m.length-1]:s).trim();}
+function partList(){var out=[],seen={};SECTIONS.forEach(function(L){if(!seen[L.part]){seen[L.part]=1;out.push(L.part);}});return out;}
+function firstIdOfPart(p){for(var i=0;i<SECTIONS.length;i++){if(SECTIONS[i].part===p)return SECTIONS[i].id;}return SECTIONS[0].id;}
+function renderAll(){var h='',n=0;
+  SECTIONS.forEach(function(L){var gn=L.ref?'':('<div class="ghostnum">'+String(++n).padStart(2,'0')+'</div>');
+    h+='<section class="sec" id="sec-'+L.id+'" data-part="'+escA(L.part)+'"><div class="lesson-head">'+gn+'<div class="crumb">'+esc(L.part)+'<span class="dot"></span>'+esc(L.module)+'</div><h1>'+esc(L.title)+'</h1></div><div class="lesson-body">'+L.body+'</div></section>';});
+  document.getElementById('contentInner').innerHTML=h;
+  SECTIONS.forEach(function(L){if(L.onRender)L.onRender();});}
+function renderPartNav(){var el=document.getElementById('partnav');if(!el)return;el.innerHTML=partList().map(function(p){return '<button class="pill" data-part="'+escA(p)+'" onclick="scrollToPart(this.getAttribute(\'data-part\'))">'+esc(partLabel(p))+'</button>';}).join('');}
+function scrollToPart(p){var el=document.getElementById('sec-'+firstIdOfPart(p));if(!el)return;var c=document.getElementById('content');var y=el.getBoundingClientRect().top-c.getBoundingClientRect().top+c.scrollTop-16;c.scrollTo({top:y,behavior:'smooth'});}
+window.scrollToPart=scrollToPart;
+function initSpy(){var c=document.getElementById('content');var secs=[].slice.call(document.querySelectorAll('.sec'));
+  function onScroll(){var cr=c.getBoundingClientRect(),cur=secs[0];secs.forEach(function(s){if(s.getBoundingClientRect().top-cr.top<=150)cur=s;});
+    if(cur){var part=cur.getAttribute('data-part');document.querySelectorAll('#partnav .pill').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-part')===part);});}}
+  c.addEventListener('scroll',onScroll);onScroll();}
+
+/* bg */
+var REDUCE=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function(){
+  var cv=document.getElementById('bg'),cx=cv.getContext('2d');var W,H,DPR,t=0,mx=.5,my=.4,tx=.5,ty=.4,noise;
+  function hexRGB(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c}).join('');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+  function accent(){return hexRGB((getComputedStyle(document.documentElement).getPropertyValue('--accent')||'#f7931a').trim());}
+  function light(){return document.documentElement.getAttribute('data-theme')==='light';}
+  function mkNoise(){var nc=document.createElement('canvas');nc.width=nc.height=160;var c=nc.getContext('2d'),d=c.createImageData(160,160),i;for(i=0;i<d.data.length;i+=4){var v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}c.putImageData(d,0,0);noise=nc;}
+  function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=cv.width=Math.floor(innerWidth*DPR);H=cv.height=Math.floor(innerHeight*DPR);cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';}
+  function draw(){var a=accent(),lg=light();cx.clearRect(0,0,W,H);var lines=30,gap=H/lines,px=(mx-.5),py=(my-.5);
+    for(var i=0;i<lines;i++){var base=i*gap,depth=i/lines,amp=(26+depth*60)*DPR,amp2=(10+depth*22)*DPR;cx.beginPath();
+      for(var x=0;x<=W;x+=10*DPR){var xn=x/W;var y=base+Math.sin(xn*6.2+t*0.6+i*0.35)*amp+Math.sin(xn*13.0-t*0.9+i*0.6)*amp2+py*70*DPR*(0.4+depth)+Math.sin(xn*3.0+px*3.0+t*0.3)*px*90*DPR;if(x===0)cx.moveTo(x,y);else cx.lineTo(x,y);}
+      cx.strokeStyle='rgba('+a[0]+','+a[1]+','+a[2]+','+((lg?0.05:0.09)*(0.25+depth))+')';cx.lineWidth=(0.6+depth*0.9)*DPR;cx.stroke();}
+    var gx=mx*W,gy=my*H,rr=Math.max(W,H)*0.42;var g=cx.createRadialGradient(gx,gy,0,gx,gy,rr);
+    g.addColorStop(0,'rgba('+a[0]+','+a[1]+','+a[2]+','+(lg?0.06:0.08)+')');g.addColorStop(1,'rgba('+a[0]+','+a[1]+','+a[2]+',0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    if(noise){cx.globalAlpha=lg?0.035:0.05;cx.globalCompositeOperation=lg?'multiply':'overlay';for(var yy=0;yy<H;yy+=160){for(var xx=0;xx<W;xx+=160){cx.drawImage(noise,xx,yy);}}cx.globalAlpha=1;cx.globalCompositeOperation='source-over';}}
+  function loop(){t+=0.016;mx+=(tx-mx)*0.05;my+=(ty-my)*0.05;draw();requestAnimationFrame(loop);}
+  window.addEventListener('resize',resize);window.addEventListener('pointermove',function(e){tx=e.clientX/innerWidth;ty=e.clientY/innerHeight;});
+  mkNoise();resize();if(REDUCE){draw();}else{loop();}
+})();
+renderAll();renderPartNav();initSpy();
+</script>
+</body>
+</html>
