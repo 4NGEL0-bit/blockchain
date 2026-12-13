@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MineRace — Blockchain from Scratch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06060f;--bg1:#0a0a18;--bg2:#0f0f22;--bg3:#14142a;
+  --orange:#10b981;--orange-dim:rgba(16,185,129,0.1);--orange-glow:0 0 60px rgba(16,185,129,0.3),0 0 120px rgba(16,185,129,0.1);
+  --cyan:#22d3ee;--cyan-dim:rgba(34,211,238,0.08);--green:#00ff88;--red:#ff4757;--purple:#a78bfa;
+  --border:rgba(255,255,255,0.06);--border-o:rgba(16,185,129,0.2);
+  --text:#d4dce8;--text2:rgba(212,220,232,0.5);--text3:rgba(212,220,232,0.2);
+  --fd:'Bebas Neue',sans-serif;--fb:'Outfit',sans-serif;--fm:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--orange) var(--bg)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--orange);border-radius:2px}
+body{font-family:var(--fb);background:var(--bg);color:var(--text);overflow-x:hidden}
+#bgc{position:fixed;inset:0;z-index:0;pointer-events:none}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none}
+.mesh::before{content:'';position:absolute;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,0.05) 0%,transparent 65%);top:-300px;left:-300px;animation:mf1 22s ease-in-out infinite}
+.mesh::after{content:'';position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,0.035) 0%,transparent 65%);bottom:-200px;right:-200px;animation:mf2 28s ease-in-out infinite}
+@keyframes mf1{0%,100%{transform:translate(0,0)}40%{transform:translate(120px,60px)}70%{transform:translate(-40px,110px)}}
+@keyframes mf2{0%,100%{transform:translate(0,0)}35%{transform:translate(-90px,-70px)}65%{transform:translate(70px,-40px)}}
+.grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.02) 3px,rgba(0,0,0,0.02) 4px)}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:900;height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;border-bottom:1px solid var(--border);background:rgba(6,6,15,0.8);backdrop-filter:blur(28px)}
+nav::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--orange),transparent);opacity:0.35}
+.nlogo{font-family:var(--fd);font-size:20px;letter-spacing:4px;color:#fff;display:flex;align-items:center;gap:10px}
+.nldot{width:7px;height:7px;border-radius:50%;background:var(--orange);box-shadow:0 0 12px var(--orange);animation:lp 2s ease infinite}
+@keyframes lp{0%,100%{box-shadow:0 0 8px var(--orange)}50%{box-shadow:0 0 22px var(--orange),0 0 44px rgba(16,185,129,0.4)}}
+.nlinks{display:flex;align-items:center;gap:2px}
+.nlinks a{font-family:var(--fm);font-size:11px;color:var(--text2);text-decoration:none;letter-spacing:1.5px;text-transform:uppercase;padding:8px 14px;border-radius:6px;transition:all 0.2s;border:1px solid transparent}
+.nlinks a:hover,.nlinks a.act{color:var(--orange);background:var(--orange-dim);border-color:var(--border-o)}
+.nbadge{font-family:var(--fm);font-size:9px;color:var(--text3);letter-spacing:2px;border-left:1px solid var(--border);padding-left:20px}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:110px 48px 80px;position:relative;z-index:10;max-width:1280px;margin:0 auto;width:100%}
+.hov{font-family:var(--fm);font-size:11px;color:var(--orange);letter-spacing:4px;text-transform:uppercase;margin-bottom:28px;display:flex;align-items:center;gap:14px;opacity:0;animation:su 0.8s 0.2s cubic-bezier(.16,1,.3,1) forwards}
+.hov::before{content:'';width:36px;height:1px;background:var(--orange)}
+.hov::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border-o),transparent)}
+.hero h1{font-family:var(--fd);font-size:clamp(80px,11vw,155px);line-height:.92;letter-spacing:4px;color:#fff;opacity:0;animation:su 0.8s .4s cubic-bezier(.16,1,.3,1) forwards}
+.h1o{color:var(--orange);text-shadow:var(--orange-glow);display:block}
+.h1s{-webkit-text-stroke:2px rgba(255,255,255,0.18);color:transparent;display:block}
+.hsub{font-size:17px;color:var(--text2);max-width:580px;line-height:1.8;margin:30px 0 46px;font-weight:400;opacity:0;animation:su 0.8s .6s cubic-bezier(.16,1,.3,1) forwards}
+.hchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:52px;opacity:0;animation:su 0.8s .7s cubic-bezier(.16,1,.3,1) forwards}
+.chip{font-family:var(--fm);font-size:10px;letter-spacing:1px;padding:6px 13px;border-radius:100px;border:1px solid var(--border);color:var(--text2);transition:all .2s}
+.chip:hover,.chip.hi{border-color:var(--border-o);color:var(--orange);background:var(--orange-dim)}
+.hstats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--border);opacity:0;animation:su 0.8s .9s cubic-bezier(.16,1,.3,1) forwards}
+.sbox{background:var(--bg1);padding:26px 18px;text-align:center;transition:background .25s;position:relative;overflow:hidden}
+.sbox::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--orange-dim),transparent);opacity:0;transition:opacity .3s}
+.sbox:hover{background:var(--bg2)}.sbox:hover::before{opacity:1}
+.sv{font-family:var(--fd);font-size:40px;letter-spacing:2px;color:var(--orange);display:block;line-height:1}
+.sl{font-family:var(--fm);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-top:5px;display:block}
+@keyframes su{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTIONS */
+.sw{position:relative;z-index:10;max-width:1280px;margin:0 auto;width:100%;padding:96px 48px}
+.slabel{font-family:var(--fm);font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--orange);display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.slabel::before{content:attr(data-n);opacity:.4}
+.slabel::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border-o),transparent)}
+h2.st{font-family:var(--fd);font-size:clamp(46px,5.5vw,78px);letter-spacing:3px;color:#fff;line-height:1;margin-bottom:52px}
+h2.st em{color:var(--orange);font-style:normal}
+h2.st .dim{-webkit-text-stroke:1px rgba(255,255,255,0.14);color:transparent}
+.divider{position:relative;z-index:10;height:1px;background:linear-gradient(90deg,transparent,var(--border-o),transparent);max-width:1280px;margin:0 auto}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s cubic-bezier(.16,1,.3,1),transform .65s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* CARDS */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px}
+.sc{background:var(--bg1);padding:38px;transition:background .25s}
+.sc:hover{background:var(--bg2)}
+.sc h3{font-family:var(--fm);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.sc p{font-size:14.5px;color:var(--text2);line-height:1.85}
+code,.ic{font-family:var(--fm);font-size:11.5px;color:var(--cyan);background:var(--cyan-dim);padding:2px 6px;border-radius:3px;border:1px solid rgba(34,211,238,.1)}
+.callout{background:linear-gradient(135deg,rgba(16,185,129,0.04),rgba(16,185,129,0.01));border:1px solid rgba(16,185,129,.18);border-left:3px solid var(--orange);border-radius:10px;padding:22px 26px}
+.callout p{font-size:14.5px;color:var(--text);line-height:1.82}
+.callout strong{color:var(--orange)}
+
+/* ARCH */
+.achain{display:flex;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden;gap:1px;margin-bottom:36px}
+.anode{background:var(--bg1);padding:22px 20px;flex:1;text-align:center;transition:background .25s;position:relative}
+.anode:hover{background:var(--bg2)}
+.anode::after{content:'→';position:absolute;right:-10px;top:50%;transform:translateY(-50%);color:var(--orange);font-size:13px;opacity:.5;z-index:2}
+.anode:last-child::after{display:none}
+.aico{font-size:24px;margin-bottom:6px;display:block}
+.atag{font-family:var(--fm);font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:3px}
+.aname{font-size:12.5px;font-weight:700;color:#fff}
+.asub{font-family:var(--fm);font-size:9px;color:var(--text3);margin-top:2px}
+.ftree{background:var(--bg1);border:1px solid var(--border);border-radius:14px;padding:28px 32px;font-family:var(--fm);font-size:12px;line-height:2.15;overflow-x:auto}
+.fline{display:block;padding:0 6px;margin:0 -6px;border-radius:3px;transition:background .12s}
+.fline:hover{background:rgba(255,255,255,.03)}
+.fd_{color:var(--orange)}.fj{color:var(--green)}.fc{color:var(--cyan)}.fdk{color:var(--purple)}.fh{color:#fb923c}.fn{color:var(--text3);font-size:10.5px}
+
+/* STEPS */
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.step{background:var(--bg1);padding:28px 30px;transition:background .22s;position:relative;overflow:hidden}
+.step::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--orange);opacity:0;transition:opacity .3s}
+.step:hover{background:var(--bg2)}.step:hover::before{opacity:1}
+.sth{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.stn{font-family:var(--fd);font-size:12px;letter-spacing:2px;color:rgba(16,185,129,.4);background:var(--orange-dim);border:1px solid rgba(16,185,129,.14);padding:3px 9px;border-radius:4px;flex-shrink:0}
+.sttl{font-size:14.5px;font-weight:700;color:#fff}
+.stm{font-family:var(--fm);font-size:9px;letter-spacing:1.5px;color:var(--cyan);background:var(--cyan-dim);border:1px solid rgba(34,211,238,.1);padding:2px 8px;border-radius:3px;margin-left:auto;flex-shrink:0}
+.stdesc{font-size:13px;color:var(--text2);line-height:1.75}
+.sttest{font-family:var(--fm);font-size:10.5px;color:var(--green);margin-top:11px;background:rgba(0,255,136,.04);border:1px solid rgba(0,255,136,.1);border-radius:5px;padding:7px 11px;display:flex;gap:7px}
+.sttest::before{content:'✓';flex-shrink:0;font-weight:700}
+
+/* API */
+.atable{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.atable thead tr{background:var(--bg2)}
+.atable th{font-family:var(--fm);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:13px 18px;text-align:left;border-bottom:1px solid var(--border);font-weight:400}
+.atable td{font-family:var(--fm);font-size:12px;padding:12px 18px;border-bottom:1px solid var(--border);color:var(--text2);background:var(--bg1);transition:background .12s;vertical-align:middle}
+.atable tr:last-child td{border-bottom:none}
+.atable tr:hover td{background:var(--bg2)}
+.atable td:first-child{color:#fff;font-weight:500}
+.bget{display:inline-block;font-family:var(--fm);font-size:9px;font-weight:700;letter-spacing:1px;padding:3px 8px;border-radius:3px;background:rgba(34,211,238,.08);color:var(--cyan);border:1px solid rgba(34,211,238,.18)}
+.bpost{display:inline-block;font-family:var(--fm);font-size:9px;font-weight:700;letter-spacing:1px;padding:3px 8px;border-radius:3px;background:rgba(0,255,136,.08);color:var(--green);border:1px solid rgba(0,255,136,.18)}
+.cwrap{background:#030308;border:1px solid var(--border);border-radius:13px;overflow:hidden;margin-top:26px}
+.ctop{display:flex;align-items:center;justify-content:space-between;padding:11px 18px;border-bottom:1px solid var(--border);background:var(--bg2)}
+.cdots{display:flex;gap:6px}.cdot{width:10px;height:10px;border-radius:50%}.cdot.r{background:#ff5f57}.cdot.y{background:#febc2e}.cdot.g{background:#28c840}
+.ctitle{font-family:var(--fm);font-size:10px;color:var(--text3);letter-spacing:1px}
+.ccopy{font-family:var(--fm);font-size:9px;color:var(--text3);background:none;border:1px solid var(--border);padding:4px 10px;border-radius:3px;cursor:pointer;transition:all .2s;letter-spacing:1px}
+.ccopy:hover{border-color:var(--orange);color:var(--orange)}
+pre{padding:24px 26px;overflow-x:auto;font-family:var(--fm);font-size:12px;line-height:1.9;color:var(--text)}
+.kw{color:var(--purple)}.fn2{color:var(--cyan)}.str{color:var(--green)}.cm{color:var(--text3)}.num{color:var(--orange)}.key{color:#fb923c}
+
+/* DEPLOY */
+.dlist{display:flex;flex-direction:column;gap:2px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.ditem{background:var(--bg1);padding:26px 32px;display:grid;grid-template-columns:50px 1fr;gap:22px;align-items:start;transition:background .22s}
+.ditem:hover{background:var(--bg2)}
+.dn{font-family:var(--fd);font-size:34px;letter-spacing:2px;color:rgba(16,185,129,.18);line-height:1;padding-top:3px}
+.dr h3{font-size:15.5px;font-weight:700;color:#fff;margin-bottom:5px}
+.dr p{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:11px}
+.cmd{font-family:var(--fm);font-size:11.5px;background:#030308;border:1px solid var(--border);border-radius:7px;padding:12px 16px;color:var(--green);display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;transition:border-color .2s;word-break:break-all}
+.cmd:hover{border-color:rgba(0,255,136,.25);background:rgba(0,255,136,.02)}
+.cmdtxt{flex:1}
+.cmdc{font-family:var(--fm);font-size:9px;letter-spacing:1px;color:var(--text3);background:none;border:1px solid var(--border);padding:3px 9px;border-radius:3px;cursor:pointer;transition:all .2s;white-space:nowrap;flex-shrink:0}
+.cmdc:hover{border-color:var(--green);color:var(--green)}
+.tl{background:#030308;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-top:28px}
+.tbar{background:var(--bg2);padding:11px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px}
+.tdt{width:10px;height:10px;border-radius:50%}.tdt.r{background:#ff5f57}.tdt.y{background:#febc2e}.tdt.g{background:#28c840}
+.ttxt{font-family:var(--fm);font-size:10px;color:var(--text3);margin-left:8px;letter-spacing:1px}
+.lpill{margin-left:auto;display:flex;align-items:center;gap:6px;font-family:var(--fm);font-size:9px;color:var(--green);letter-spacing:2px}
+.ldot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:lv 2s ease infinite}
+@keyframes lv{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,255,136,.4)}60%{opacity:.8;box-shadow:0 0 0 5px rgba(0,255,136,0)}}
+.tbody{padding:22px 26px;font-family:var(--fm);font-size:12px;line-height:2}
+.tp{color:var(--orange)}.tc{color:#fff}.tok{color:var(--green)}.tinfo{color:var(--text2)}.tkey{color:var(--cyan)}.tval{color:var(--orange)}
+
+/* GRADE */
+.glist{display:flex;flex-direction:column;gap:13px}
+.grow{display:grid;grid-template-columns:200px 1fr 52px;align-items:center;gap:18px;padding:16px 22px;background:var(--bg1);border:1px solid var(--border);border-radius:9px;transition:background .2s}
+.grow:hover{background:var(--bg2)}
+.gname{font-family:var(--fm);font-size:12px;color:var(--text)}
+.gtrack{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.gfill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--orange),#059669);width:0;transition:width 1.8s cubic-bezier(.16,1,.3,1)}
+.gpct{font-family:var(--fd);font-size:20px;letter-spacing:1px;color:var(--orange);text-align:right}
+
+/* MODULES */
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.mc{background:var(--bg1);padding:26px 28px;transition:background .22s}
+.mc:hover{background:var(--bg2)}
+.mbadge{font-family:var(--fd);font-size:22px;letter-spacing:2px;color:var(--orange);margin-bottom:11px;display:block}
+.mc h4{font-size:14px;font-weight:700;color:#fff;margin-bottom:7px}
+.mc p{font-size:12.5px;color:var(--text2);line-height:1.75}
+
+/* Q&A */
+.qaw{display:flex;flex-direction:column;gap:7px}
+.qac{border:1px solid var(--border);border-radius:11px;overflow:hidden;transition:border-color .3s}
+.qac:hover{border-color:rgba(16,185,129,.18)}
+.qac.open{border-color:rgba(16,185,129,.32)}
+.qbtn{width:100%;background:var(--bg1);padding:19px 22px;display:flex;align-items:center;gap:14px;border:none;cursor:pointer;text-align:left;transition:background .2s}
+.qbtn:hover{background:var(--bg2)}.qac.open .qbtn{background:var(--bg2)}
+.qdiff{font-family:var(--fm);font-size:9px;letter-spacing:1px;padding:3px 9px;border-radius:3px;flex-shrink:0}
+.dh{background:rgba(255,71,87,.08);color:var(--red);border:1px solid rgba(255,71,87,.18)}
+.dm{background:rgba(16,185,129,.08);color:var(--orange);border:1px solid rgba(16,185,129,.18)}
+.de{background:rgba(0,255,136,.08);color:var(--green);border:1px solid rgba(0,255,136,.18)}
+.qq{font-size:14.5px;font-weight:600;color:#fff;flex:1;line-height:1.4}
+.qtog{font-family:var(--fm);font-size:16px;color:var(--orange);flex-shrink:0;width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(16,185,129,.2);transition:all .3s;background:var(--orange-dim)}
+.qac.open .qtog{transform:rotate(45deg);background:var(--orange);color:#000}
+.qbody{max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.16,1,.3,1)}
+.qac.open .qbody{max-height:900px}
+.qinner{padding:18px 22px 22px;border-top:1px solid var(--border);font-size:14px;color:var(--text2);line-height:1.9;background:rgba(6,6,15,.6)}
+.qinner code{font-family:var(--fm);font-size:11px;color:var(--cyan);background:var(--cyan-dim);padding:2px 6px;border-radius:3px;border:1px solid rgba(34,211,238,.1)}
+.qinner strong{color:var(--text)}
+.hl{color:var(--orange);font-weight:600}
+
+/* FOOTER */
+.footer{position:relative;z-index:10;max-width:1280px;margin:0 auto;padding:36px 48px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.fl{font-family:var(--fm);font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase}
+.fr{font-family:var(--fd);font-size:18px;letter-spacing:3px;color:var(--orange)}
+
+@media(max-width:900px){
+  nav{padding:0 20px}.nbadge{display:none}.nlinks a{padding:7px 9px;font-size:10px}
+  .hero,.sw,.footer{padding-left:20px;padding-right:20px}
+  .hero h1{font-size:72px}.hstats{grid-template-columns:repeat(2,1fr)}
+  .sg,.stgrid,.mgrid{grid-template-columns:1fr}
+  .achain{flex-direction:column}.grow{grid-template-columns:1fr;gap:7px}
+}
+</style>
+</head>
+<body>
+<canvas id="bgc"></canvas>
+<div class="mesh"></div>
+<div class="scanlines"></div>
+<div class="grain"></div>
+
+<nav id="nav">
+  <div class="nlogo"><div class="nldot"></div>MINERACE</div>
+  <div class="nlinks">
+    <a href="#what">What</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#steps">Steps</a>
+    <a href="#api">API</a>
+    <a href="#deploy">Deploy</a>
+    <a href="#qa">Deep Dive</a>
+  </div>
+  <div class="nbadge">M0–M6 &nbsp;·&nbsp; Part 1 Capstone</div>
+</nav>
+
+<!-- HERO -->
+<section style="position:relative;z-index:10">
+<div class="hero">
+  <div class="hov">Part 1 Capstone &nbsp;·&nbsp; UEMF Blockchain Course &nbsp;·&nbsp; Modules 0–6</div>
+  <h1>MINE<span class="h1o">RACE</span><span class="h1s">.</span></h1>
+  <p class="hsub">A balance-based blockchain built entirely from scratch in pure JavaScript — no blockchain libraries, no shortcuts. Miners compete via Proof of Work. First valid block wins. Everything runs in Docker with a local AI agent.</p>
+  <div class="hchips">
+    <span class="chip hi">Node.js</span><span class="chip hi">SHA-256</span><span class="chip hi">ECDSA secp256k1</span><span class="chip hi">Proof of Work</span>
+    <span class="chip">Express REST API</span><span class="chip">Docker + Compose</span><span class="chip">Ollama LLM</span>
+    <span class="chip">SVG Chain Explorer</span><span class="chip">Web Worker</span><span class="chip">Balance Model</span>
+  </div>
+  <div class="hstats">
+    <div class="sbox"><span class="sv">10</span><span class="sl">Mini Goals</span></div>
+    <div class="sbox"><span class="sv">9</span><span class="sl">API Endpoints</span></div>
+    <div class="sbox"><span class="sv">4</span><span class="sl">Core Classes</span></div>
+    <div class="sbox"><span class="sv">2</span><span class="sl">Docker Services</span></div>
+  </div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WHAT -->
+<div class="sw" id="what">
+  <div class="slabel" data-n="01">What is MineRace</div>
+  <h2 class="st reveal">Blockchain. <em>From scratch.</em><br><span class="dim">No libraries. Just math.</span></h2>
+  <div class="sg reveal">
+    <div class="sc"><h3>The Core Problem It Solves</h3><p>Reading about blockchain and building one are completely different things. MineRace implements every concept by hand: hashing blocks with <code>SHA-256</code>, signing transactions with <code>ECDSA</code>, searching for a valid nonce (Proof of Work), tracking balances, and competing in real time against other miners — all from a blank file.</p></div>
+    <div class="sc"><h3>Why Balance Model Instead of UTXO</h3><p>Bitcoin uses UTXO — unspent outputs scattered across blocks. MineRace uses the <code>balance/account model</code> like Ethereum: each address maps to one number. Simpler to reason about, and a direct bridge to Part 2 (EVM/Solidity). It is a direct bridge to writing smart contracts in Part 2.</p></div>
+  </div>
+  <div class="callout reveal"><p>The server is the <strong>single source of truth</strong>. It exposes a REST API. Everyone — the browser UI, the server bots, the custom bot — speaks the exact same protocol. The blockchain doesn't care <em>how</em> you mine. It only validates the result: is the hash valid? Are the transactions legitimate? <strong>The rules are identical for everyone. That is the entire point.</strong></p></div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ARCHITECTURE -->
+<div class="sw" id="architecture">
+  <div class="slabel" data-n="02">Architecture</div>
+  <h2 class="st reveal">How the <em>pieces</em><br><span class="dim">connect.</span></h2>
+  <div class="achain reveal">
+    <div class="anode"><span class="aico">🌐</span><div class="atag">Interface</div><div class="aname">Browser UI</div><div class="asub">public/</div></div>
+    <div class="anode"><span class="aico">🤖</span><div class="atag">Competitors</div><div class="aname">Bot Miners</div><div class="asub">botMiner.js</div></div>
+    <div class="anode"><span class="aico">⚡</span><div class="atag">Backend</div><div class="aname">Express API</div><div class="asub">server.js</div></div>
+    <div class="anode"><span class="aico">⛓</span><div class="atag">Engine</div><div class="aname">Blockchain</div><div class="asub">blockchain/</div></div>
+    <div class="anode"><span class="aico">💾</span><div class="atag">Persistence</div><div class="aname">Block Files</div><div class="asub">data/blocks/</div></div>
+    <div class="anode"><span class="aico">🧠</span><div class="atag">AI</div><div class="aname">Ollama LLM</div><div class="asub">Docker</div></div>
+  </div>
+  <div class="ftree reveal">
+<span class="fline"><span class="fd_">📂 minerace/</span></span>
+<span class="fline">├── <span class="fj">server.js</span>              <span class="fn">← Express entry point, loads blockchain, starts bots</span></span>
+<span class="fline">├── <span class="fc">config.js</span>              <span class="fn">← difficulty, miningReward, bot settings, port</span></span>
+<span class="fline">├── <span class="fd_">📂 blockchain/</span></span>
+<span class="fline">│   ├── <span class="fj">Block.js</span>           <span class="fn">← index, timestamp, prevHash, txs, nonce, SHA-256 hash</span></span>
+<span class="fline">│   ├── <span class="fj">Blockchain.js</span>      <span class="fn">← chain + balance map + mempool + validation</span></span>
+<span class="fline">│   ├── <span class="fj">Transaction.js</span>     <span class="fn">← ECDSA sign/verify, isValid() with try/catch</span></span>
+<span class="fline">│   └── <span class="fj">Wallet.js</span>          <span class="fn">← secp256k1 key pair via elliptic npm</span></span>
+<span class="fline">├── <span class="fd_">📂 routes/</span></span>
+<span class="fline">│   ├── <span class="fj">chain.js</span>  <span class="fj">mining.js</span>  <span class="fj">transactions.js</span>  <span class="fj">chat.js</span></span>
+<span class="fline">├── <span class="fd_">📂 bots/</span></span>
+<span class="fline">│   └── <span class="fj">botMiner.js</span>        <span class="fn">← server-side bots on setInterval, mine empty blocks</span></span>
+<span class="fline">├── <span class="fd_">📂 public/</span>             <span class="fn">← static files served by Express (no CORS)</span></span>
+<span class="fline">│   ├── <span class="fh">index.html</span>  <span class="fj">app.js</span>  <span class="fj">miner-worker.js</span>  <span class="fh">style.css</span></span>
+<span class="fline">├── <span class="fd_">📂 data/blocks/</span>        <span class="fn">← block-0.json ... block-N.json (persists across restarts)</span></span>
+<span class="fline">├── <span class="fj">my-bot.js</span>              <span class="fn">← custom mining bot (includes mempool txs)</span></span>
+<span class="fline">├── <span class="fj">test-step1.js</span> <span class="fn">...</span> <span class="fj">test-step10.js</span></span>
+<span class="fline">├── <span class="fdk">Dockerfile</span>             <span class="fn">← node:22-alpine, WORKDIR /app, EXPOSE 3000</span></span>
+<span class="fline">└── <span class="fdk">docker-compose.yml</span>     <span class="fn">← app (port 3000) + ollama (internal only, no host port)</span></span>
+  </div>
+  <div class="sg reveal" style="margin-top:20px">
+    <div class="sc"><h3>One File Per Block</h3><p>Each block is <code>block-N.json</code> on disk. You can <code>cat</code> it, edit it, delete it. Edit a transaction amount → chain validation breaks. Delete a file → server detects incomplete chain. A database would hide this. Files make immutability <em>physical and tangible</em>.</p></div>
+    <div class="sc"><h3>Mempool Is Volatile — By Design</h3><p>Pending transactions live in memory only. Restart = mempool gone. This mirrors real Bitcoin. The bots never include mempool txs — your custom bot wins by being the one that actually confirms user transactions. It demonstrates real mining economics.</p></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- STEPS -->
+<div class="sw" id="steps">
+  <div class="slabel" data-n="03">Build Order</div>
+  <h2 class="st reveal">10 mini-goals.<br><em>In order. Always.</em></h2>
+  <div class="stgrid reveal">
+    <div class="step"><div class="sth"><span class="stn">01</span><span class="sttl">Block + Chain</span><span class="stm">M3</span></div><p class="stdesc">Block class: index, timestamp, previousHash, transactions, nonce, SHA-256 hash. Blockchain with genesis. Every block written to <code>data/blocks/block-N.json</code>. Chain rebuilt from disk on startup.</p><div class="sttest">node test-step1.js → genesis created, hash 64 chars, file exists on disk</div></div>
+    <div class="step"><div class="sth"><span class="stn">02</span><span class="sttl">Proof of Work</span><span class="stm">M4</span></div><p class="stdesc"><code>mineBlock(difficulty)</code> increments nonce, recomputes SHA-256, checks if hash starts with N zeros. Difficulty 3. Goal 1–3 seconds per block. Avalanche effect: +1 to nonce = completely different hash.</p><div class="sttest">node test-step2.js → hash starts with "000", nonce &gt; 0, recomputed hash matches</div></div>
+    <div class="step"><div class="sth"><span class="stn">03</span><span class="sttl">Wallet + ECDSA</span><span class="stm">M2</span></div><p class="stdesc">Wallet uses <code>elliptic</code> npm, <code>secp256k1</code> curve (same as Bitcoin). Generates key pair. Signs <code>SHA-256(from+to+amount)</code>. Verifies via public key. Public key = address. Private key never leaves client.</p><div class="sttest">node test-step3.js → valid sig passes, tampered amount fails, MINING_REWARD valid</div></div>
+    <div class="step"><div class="sth"><span class="stn">04</span><span class="sttl">Transactions + Balances</span><span class="stm">M3</span></div><p class="stdesc">Transaction class. Mempool validation: verify signature, check <code>available = confirmed − pending</code>. Reject overdrafts. <code>isValid()</code> wrapped in try/catch so garbage signatures return false instead of crashing.</p><div class="sttest">node test-step4.js → valid tx accepted, overdraft rejected, bad sig rejected cleanly</div></div>
+    <div class="step"><div class="sth"><span class="stn">05</span><span class="sttl">Mining Rewards</span><span class="stm">M3–M4</span></div><p class="stdesc">Coinbase tx: <code>from:"MINING_REWARD"</code>, amount:50, signature:null. Server validates exactly one per block, amount must equal config. Double reward rejected. Only mechanism for new coins entering the system.</p><div class="sttest">node test-step5.js → miner 80 (50+50-20), alice 20, double reward fails</div></div>
+    <div class="step"><div class="sth"><span class="stn">06</span><span class="sttl">REST API</span><span class="stm">Prereq</span></div><p class="stdesc">Express wrapping the blockchain engine. 9 endpoints. HTTP 201 for accepted blocks, 400 for invalid data, 409 for stale block index (already mined). All routes modular in <code>routes/</code>.</p><div class="sttest">curl localhost:3000/api/chain → JSON array with genesis block</div></div>
+    <div class="step"><div class="sth"><span class="stn">07</span><span class="sttl">Bot Miners</span><span class="stm">M4–M5</span></div><p class="stdesc">Server-side bots on <code>setInterval</code>. Mine empty blocks (reward only, ignore mempool). Configurable count, speed, names via config.js. Start automatically when <code>botsEnabled: true</code>. Each bot independent loop.</p><div class="sttest">wait 15s → chain grows, Bot-Paris / Bot-NYC / Bot-Tokyo in /api/stats</div></div>
+    <div class="step"><div class="sth"><span class="stn">08</span><span class="sttl">Frontend + SVG Explorer</span><span class="stm">Prereq</span></div><p class="stdesc">Pure HTML/CSS/JS. Wallet panel (keys in localStorage). Transaction form (sign in browser via elliptic CDN). Mining via Web Worker — no UI freeze. SVG chain: blocks as nodes, colour per miner, click to inspect. Polls every 3s.</p><div class="sttest">open localhost:3000 → create wallet, mine, watch chain visualise live</div></div>
+    <div class="step"><div class="sth"><span class="stn">09</span><span class="sttl">AI Agent (Ollama)</span><span class="stm">New</span></div><p class="stdesc"><code>/api/chat</code> calls <code>buildChainContext()</code> — serialises height, balances, last 5 blocks, leaderboard into text. Injects into Ollama system prompt. 30s timeout with graceful fallback JSON. Uses llama3.2.</p><div class="sttest">POST /api/chat "who mined block 3?" → contextual LLM response</div></div>
+    <div class="step"><div class="sth"><span class="stn">10</span><span class="sttl">Docker + Compose</span><span class="stm">Required</span></div><p class="stdesc">Dockerfile: node:22-alpine. docker-compose.yml: <code>app</code> (port 3000) + <code>ollama</code> (expose only — no host port to avoid WSL conflicts). Volume mounts for block persistence and model cache.</p><div class="sttest">docker compose up --build -d → localhost:3000 → full system running</div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- API -->
+<div class="sw" id="api">
+  <div class="slabel" data-n="04">REST API</div>
+  <h2 class="st reveal">The protocol<br><em>everyone speaks.</em></h2>
+  <table class="atable reveal">
+    <thead><tr><th>Endpoint</th><th>Method</th><th>Who</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>/api/chain</td><td><span class="bget">GET</span></td><td>All</td><td>Full blockchain — all blocks as JSON array</td></tr>
+      <tr><td>/api/chain/:index</td><td><span class="bget">GET</span></td><td>All</td><td>Single block by index</td></tr>
+      <tr><td>/api/balance/:address</td><td><span class="bget">GET</span></td><td>All</td><td>Confirmed + available balance for any address</td></tr>
+      <tr><td>/api/mempool</td><td><span class="bget">GET</span></td><td>All</td><td>Pending transactions — public, anyone can read</td></tr>
+      <tr><td>/api/challenge</td><td><span class="bget">GET</span></td><td>Miners</td><td>previousHash, difficulty, pendingTxs, blockIndex</td></tr>
+      <tr><td>/api/stats</td><td><span class="bget">GET</span></td><td>All</td><td>Mining leaderboard, chain height, validity flag</td></tr>
+      <tr><td>/api/transaction</td><td><span class="bpost">POST</span></td><td>Wallets</td><td>Submit signed transaction → mempool validation</td></tr>
+      <tr><td>/api/submitBlock</td><td><span class="bpost">POST</span></td><td>Miners</td><td>Submit mined block — first valid wins, 409 if stale</td></tr>
+      <tr><td>/api/chat</td><td><span class="bpost">POST</span></td><td>Users</td><td>Ask AI about chain state (Ollama + context injection)</td></tr>
+    </tbody>
+  </table>
+  <div class="cwrap reveal">
+    <div class="ctop"><div class="cdots"><div class="cdot r"></div><div class="cdot y"></div><div class="cdot g"></div></div><span class="ctitle">Block JSON — complete structure</span><button class="ccopy" onclick="cpBlock(this)">copy</button></div>
+    <pre id="bjson">{
+  <span class="key">"index"</span>: <span class="num">3</span>,
+  <span class="key">"timestamp"</span>: <span class="num">1711878400</span>,
+  <span class="key">"previousHash"</span>: <span class="str">"000a3f8c2e7b..."</span>,  <span class="cm">// links to previous block — breaks chain if tampered</span>
+  <span class="key">"transactions"</span>: [
+    {
+      <span class="key">"from"</span>: <span class="str">"04a1b2c3..."</span>,         <span class="cm">// sender public key (uncompressed secp256k1, starts 04)</span>
+      <span class="key">"to"</span>: <span class="str">"04f6a7b8..."</span>,           <span class="cm">// recipient public key</span>
+      <span class="key">"amount"</span>: <span class="num">20</span>,
+      <span class="key">"signature"</span>: <span class="str">"3045022100..."</span>   <span class="cm">// ECDSA DER-encoded — sign(SHA256(from+to+amount))</span>
+    },
+    {
+      <span class="key">"from"</span>: <span class="str">"MINING_REWARD"</span>,         <span class="cm">// coinbase — no signature, special validation</span>
+      <span class="key">"to"</span>: <span class="str">"04a1b2c3..."</span>,           <span class="cm">// miner's public key</span>
+      <span class="key">"amount"</span>: <span class="num">50</span>,                  <span class="cm">// must equal config.miningReward exactly</span>
+      <span class="key">"signature"</span>: <span class="kw">null</span>
+    }
+  ],
+  <span class="key">"nonce"</span>: <span class="num">847</span>,                      <span class="cm">// found after N iterations — proof of work</span>
+  <span class="key">"hash"</span>: <span class="str">"000f8c2a7b..."</span>           <span class="cm">// starts with "000" → difficulty 3 satisfied</span>
+}</pre>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- DEPLOY -->
+<div class="sw" id="deploy">
+  <div class="slabel" data-n="05">Deployment</div>
+  <h2 class="st reveal">One command.<br><em>Full system.</em></h2>
+  <div class="dlist reveal">
+    <div class="ditem"><div class="dn">01</div><div class="dr"><h3>Start Docker in WSL Ubuntu</h3><p>Docker daemon must be running before Compose works. Needed each time WSL restarts.</p><div class="cmd" onclick="cpCmd(this)"><span class="cmdtxt">sudo service docker start</span><button class="cmdc">copy</button></div></div></div>
+    <div class="ditem"><div class="dn">02</div><div class="dr"><h3>Free conflicting ports</h3><p>If another WSL distro (e.g. Kali) is using port 11434 (Ollama), kill it. The compose file exposes Ollama internally only — so there's no host port conflict after this.</p><div class="cmd" onclick="cpCmd(this)"><span class="cmdtxt">sudo fuser -k 11434/tcp 2>/dev/null; sleep 1</span><button class="cmdc">copy</button></div></div></div>
+    <div class="ditem"><div class="dn">03</div><div class="dr"><h3>Navigate to project</h3><p>Everything lives in ~/minerace in WSL Ubuntu.</p><div class="cmd" onclick="cpCmd(this)"><span class="cmdtxt">cd ~/minerace</span><button class="cmdc">copy</button></div></div></div>
+    <div class="ditem"><div class="dn">04</div><div class="dr"><h3>Build and launch all containers</h3><p>Builds the Node.js app image, pulls Ollama, creates Docker network, mounts block volume. The <code>-d</code> flag detaches — runs in background.</p><div class="cmd" onclick="cpCmd(this)"><span class="cmdtxt">sudo docker compose up --build -d</span><button class="cmdc">copy</button></div></div></div>
+    <div class="ditem"><div class="dn">05</div><div class="dr"><h3>Verify containers are running</h3><p>Both minerace-app-1 (0.0.0.0:3000) and minerace-ollama-1 should show status "Up".</p><div class="cmd" onclick="cpCmd(this)"><span class="cmdtxt">sudo docker compose ps</span><button class="cmdc">copy</button></div></div></div>
+    <div class="ditem"><div class="dn">06</div><div class="dr"><h3>Pull AI model — once, ~2GB</h3><p>Downloads llama3.2 into the ollama-data volume. Cached permanently. Only needed on first run.</p><div class="cmd" onclick="cpCmd(this)"><span class="cmdtxt">sudo docker exec minerace-ollama-1 ollama pull llama3.2</span><button class="cmdc">copy</button></div></div></div>
+    <div class="ditem"><div class="dn">07</div><div class="dr"><h3>Test the system</h3><p>Open localhost:3000 in your browser. Or hit the API directly to verify everything works.</p><div class="cmd" onclick="cpCmd(this)"><span class="cmdtxt">curl -s http://localhost:3000/api/stats | python3 -m json.tool</span><button class="cmdc">copy</button></div></div></div>
+    <div class="ditem"><div class="dn">08</div><div class="dr"><h3>Launch the custom bot</h3><p>In a separate terminal. The custom bot includes mempool transactions — the server bots don't. That is its strategic edge in the race.</p><div class="cmd" onclick="cpCmd(this)"><span class="cmdtxt">node my-bot.js</span><button class="cmdc">copy</button></div></div></div>
+  </div>
+  <div class="tl reveal">
+    <div class="tbar"><div class="tdt r"></div><div class="tdt y"></div><div class="tdt g"></div><span class="ttxt">minerace — live terminal</span><div class="lpill"><div class="ldot"></div>LIVE</div></div>
+    <div class="tbody">
+      <div><span class="tp">$</span> <span class="tc">sudo docker compose ps</span></div>
+      <div><span class="tinfo">NAME &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; IMAGE &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; STATUS &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; PORTS</span></div>
+      <div><span class="tok">minerace-app-1 &nbsp;&nbsp;&nbsp;&nbsp; minerace-app &nbsp; Up 5s &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0.0.0.0:3000->3000/tcp</span></div>
+      <div><span class="tok">minerace-ollama-1 &nbsp; ollama/ollama &nbsp; Up 5s &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 11434/tcp</span></div>
+      <br>
+      <div><span class="tp">$</span> <span class="tc">curl -s localhost:3000/api/stats | python3 -m json.tool</span></div>
+      <div>&nbsp;&nbsp;<span class="tkey">"blockHeight"</span>: <span class="tval">127</span>, <span class="tkey">"difficulty"</span>: <span class="tval">3</span>, <span class="tkey">"chainValid"</span>: <span class="tok">true</span></div>
+      <div>&nbsp;&nbsp;<span class="tkey">"miners"</span>: [ Bot-Paris: <span class="tval">48</span> blocks, Bot-NYC: <span class="tval">40</span>, Bot-Tokyo: <span class="tval">35</span> ]</div>
+      <br>
+      <div><span class="tp">$</span> <span class="tc">node my-bot.js</span></div>
+      <div><span class="tok">[MyBot] Block 128 accepted (nonce: 3241, included 2 mempool txs)</span></div>
+      <div><span class="tok">[MyBot] Block 130 accepted (nonce: 1847, included 1 mempool tx)</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- GRADING -->
+<div class="sw">
+  <div class="slabel" data-n="06">Scope</div>
+  <h2 class="st reveal">Component<br><em>weighting.</em></h2>
+  <div class="glist reveal">
+    <div class="grow"><span class="gname">Blockchain Engine</span><div class="gtrack"><div class="gfill" data-w="25%"></div></div><span class="gpct">25%</span></div>
+    <div class="grow"><span class="gname">Frontend + Visual Explorer</span><div class="gtrack"><div class="gfill" data-w="20%"></div></div><span class="gpct">20%</span></div>
+    <div class="grow"><span class="gname">REST API</span><div class="gtrack"><div class="gfill" data-w="15%"></div></div><span class="gpct">15%</span></div>
+    <div class="grow"><span class="gname">Custom Mining Bot</span><div class="gtrack"><div class="gfill" data-w="15%"></div></div><span class="gpct">15%</span></div>
+    <div class="grow"><span class="gname">AI Agent (Ollama)</span><div class="gtrack"><div class="gfill" data-w="10%"></div></div><span class="gpct">10%</span></div>
+    <div class="grow"><span class="gname">Docker + Documentation</span><div class="gtrack"><div class="gfill" data-w="10%"></div></div><span class="gpct">10%</span></div>
+    <div class="grow"><span class="gname">Code Quality</span><div class="gtrack"><div class="gfill" data-w="5%"></div></div><span class="gpct">5%</span></div>
+  </div>
+  <div class="callout reveal" style="margin-top:20px"><p><strong>Engine (25%) + Bot (15%) = 40% of the build is pure JS engineering.</strong> The core blockchain comes first; the frontend is 20%; the AI agent is 10% with a graceful fallback; code quality is 5% — clean names, no hardcoded secrets, modular files.</p></div>
+</div>
+
+<div class="divider"></div>
+
+<!-- MODULES -->
+<div class="sw">
+  <div class="slabel" data-n="07">Module Alignment</div>
+  <h2 class="st reveal">Every line maps<br><em>to a module.</em></h2>
+  <div class="mgrid reveal">
+    <div class="mc"><span class="mbadge">M2</span><h4>SHA-256 + ECDSA</h4><p>Block hashing uses Node.js built-in crypto. Transaction signing uses ECDSA secp256k1 via elliptic — identical curve to Bitcoin. Public key = address. Sign = private key. Verify = public key only.</p></div>
+    <div class="mc"><span class="mbadge">M3</span><h4>Building a Cryptocurrency</h4><p>Full engine: balance tracking, Transaction class, coinbase rewards, mempool, chain validation. The ScroogeCoin problem from M3 is exactly why a single server admin is the vulnerability MineRace eliminates.</p></div>
+    <div class="mc"><span class="mbadge">M4</span><h4>Proof of Work + Mining</h4><p>Mining race between browser, bots, and custom bot. The nonce search loop is exactly M4's PoW mechanism. Difficulty controls average attempts. First valid hash wins — permissionless competition.</p></div>
+    <div class="mc"><span class="mbadge">M5</span><h4>Network + Forks</h4><p>Stale block handling: submitting an already-mined index returns HTTP 409. The loser re-fetches challenge and mines the next block. Simulates real blockchain fork resolution at the API level.</p></div>
+    <div class="mc"><span class="mbadge">M6</span><h4>Balance Model (Ethereum)</h4><p>Account model instead of UTXO. Each address → one number. This is Ethereum's world state. Building with this mental model now makes the Part 2 transition to EVM and Solidity seamless.</p></div>
+    <div class="mc"><span class="mbadge">M0–M1</span><h4>Anatomy + Double Spend</h4><p>Block structure from M0. Double-spend prevention from M1: available = confirmed − pending ensures you cannot broadcast the same coins to multiple recipients via the mempool simultaneously.</p></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Q&A -->
+<div class="sw" id="qa">
+  <div class="slabel" data-n="08">Technical Deep-Dive</div>
+  <h2 class="st reveal">How the system<br><em>works.</em></h2>
+  <p class="reveal" style="color:var(--text2);font-size:14.5px;margin-bottom:44px;margin-top:-44px;max-width:580px;line-height:1.75">Click each question to reveal the explanation. These cover the core design decisions and exactly how each part of the system works.</p>
+
+  <div class="qaw reveal">
+
+    <div class="qac">
+      <button class="qbtn" onclick="tqa(this)"><span class="qdiff dm">MEDIUM</span><span class="qq">Why did you use the balance model instead of UTXO?</span><span class="qtog">+</span></button>
+      <div class="qbody"><div class="qinner">UTXO (Unspent Transaction Outputs) is how Bitcoin works — your "balance" is the sum of unspent outputs scattered across blocks. To send 30 coins you consume a 50-coin UTXO and create two new outputs: 30 to recipient, 20 change back to yourself. This creates a graph of outputs across the entire chain.<br><br>
+      The <strong>balance/account model</strong> is simpler: each address maps to a single number, like a bank ledger. Send 30 → debit sender by 30, credit recipient by 30. This is exactly how <span class="hl">Ethereum works</span> — every address has a balance in the world state (a key-value mapping). I chose this deliberately because this course transitions into Part 2 (EVM and Solidity). Building with Ethereum's mental model now makes the transition to smart contract development seamless. When I later write <code>msg.sender.balance</code> in Solidity, I already understand what that number represents.</div></div>
+    </div>
+
+    <div class="qac">
+      <button class="qbtn" onclick="tqa(this)"><span class="qdiff dh">HARD</span><span class="qq">Walk me through exactly how Proof of Work works in your code.</span><span class="qtog">+</span></button>
+      <div class="qbody"><div class="qinner">In <code>Block.js</code>, the <code>mineBlock(difficulty)</code> method runs a while loop. Each iteration: increment <code>this.nonce</code> by 1, then recompute the SHA-256 hash of a JSON string containing the block's index, timestamp, previousHash, transactions, and nonce. Check if the resulting hash starts with <code>difficulty</code> zero characters — e.g. <code>"000..."</code> for difficulty 3. If not, loop again.<br><br>
+      SHA-256 is deterministic — same input always produces same output — but it has the <span class="hl">avalanche effect</span>: changing even one bit of input produces a completely different output. So +1 to the nonce = completely different hash. Finding a valid hash is therefore pure brute force: approximately 1 in 16^difficulty hashes satisfy the condition. At difficulty 3, that's about 1 in 4096 on average. At Bitcoin's current difficulty, it's closer to 1 in 10^22.<br><br>
+      This is real Proof of Work. The work is the computation. The proof is the valid hash. Anyone can verify instantly — just hash the block data and check the prefix. But finding it took thousands of attempts.</div></div>
+    </div>
+
+    <div class="qac">
+      <button class="qbtn" onclick="tqa(this)"><span class="qdiff dh">HARD</span><span class="qq">How does transaction signing work? Why can't I forge a transaction?</span><span class="qtog">+</span></button>
+      <div class="qbody"><div class="qinner">I use <strong>ECDSA with the secp256k1 curve</strong> — the exact same algorithm Bitcoin uses, via the <code>elliptic</code> npm package. Each wallet is an asymmetric key pair: a 256-bit private key (secret, stays in localStorage, never sent to server) and a compressed public key (the address, visible to everyone).<br><br>
+      To sign: compute <code>SHA-256(from + to + amount)</code> concatenated as a string. Pass the 32-byte hash to <code>keyPair.sign(hash)</code> — the private key produces a DER-encoded ECDSA signature. The server verifies using <code>keyPair.verify(hash, signature)</code> with only the public key. <span class="hl">You can verify without knowing the private key</span> — that's the magic of asymmetric cryptography.<br><br>
+      You cannot forge a transaction because producing a valid signature for a different amount or recipient requires solving the elliptic curve discrete logarithm problem. Given a public key, extracting the private key is computationally infeasible — it would require more operations than atoms in the observable universe with current hardware. Breaking secp256k1 with a quantum computer remains theoretical even with Shor's algorithm.</div></div>
+    </div>
+
+    <div class="qac">
+      <button class="qbtn" onclick="tqa(this)"><span class="qdiff dh">HARD</span><span class="qq">What happens when two miners find a valid block simultaneously?</span><span class="qtog">+</span></button>
+      <div class="qbody"><div class="qinner">The server handles this with first-come-first-served. When <code>POST /api/submitBlock</code> receives a block, the first check in <code>Blockchain.submitBlock()</code> is whether the submitted block's index has already been added to <code>this.chain</code>. If <code>blockData.index !== last.index + 1</code>, the server responds with HTTP 409 and the message "Block N already mined".<br><br>
+      The losing miner's block is discarded — their Proof of Work computation is wasted. They must call <code>GET /api/challenge</code> again to get the new <code>previousHash</code> (the winning block's hash) and start mining the next block from scratch. <span class="hl">This simulates exactly how real blockchain fork resolution works</span>: nodes adopt the first valid block they receive, competing blocks become orphans. In a real P2P network, gossip propagation speed determines who wins. The core mechanic is identical: the chain tip always moves forward, losers start over.</div></div>
+    </div>
+
+    <div class="qac">
+      <button class="qbtn" onclick="tqa(this)"><span class="qdiff dm">MEDIUM</span><span class="qq">Why can't a miner give themselves 1000 coins instead of 50?</span><span class="qtog">+</span></button>
+      <div class="qbody"><div class="qinner">The server validates every submitted block before adding it to the chain. In <code>submitBlock()</code>, one rule is: <em>there must be exactly one MINING_REWARD transaction and its amount must equal exactly <code>config.miningReward</code></em> — currently 50. Any deviation returns "Invalid mining reward" and the block is rejected. The miner's PoW work was wasted for nothing.<br><br>
+      This demonstrates the core security insight: <span class="hl">rules are enforced by validation, not by trust</span>. In Bitcoin, every full node validates every block independently. A miner who inflates their reward will be rejected by all honest nodes simultaneously. Their block can never propagate. This is why Bitcoin's 21 million coin supply cap is genuinely guaranteed — not by policy or agreement, but by math. No authority can change it without the cooperation of the entire network.</div></div>
+    </div>
+
+    <div class="qac">
+      <button class="qbtn" onclick="tqa(this)"><span class="qdiff de">EASY</span><span class="qq">Why does the custom bot beat the server bots?</span><span class="qtog">+</span></button>
+      <div class="qbody"><div class="qinner">The server bots mine <strong>empty blocks</strong> — they include only the MINING_REWARD and completely ignore the mempool. My <code>my-bot.js</code> calls <code>GET /api/challenge</code>, reads the <code>pendingTxs</code> from the response, and prepends those transactions to the block before mining.<br><br>
+      This doesn't make my mining faster per CPU cycle — everyone has equal hash rate per core. But it means <span class="hl">I control which transactions get confirmed</span>. Pending transactions wait in the mempool until someone includes them in a block. The bots never will. Only my bot or the browser UI mines mempool transactions. This mirrors real mining economics: Bitcoin miners choose transactions by fee, and a transaction without sufficient fee can sit unconfirmed indefinitely. My bot demonstrates that participation in transaction selection is the actual power of being a miner, not just the reward.</div></div>
+    </div>
+
+    <div class="qac">
+      <button class="qbtn" onclick="tqa(this)"><span class="qdiff dm">MEDIUM</span><span class="qq">The mempool is lost on server restart. Is that a bug?</span><span class="qtog">+</span></button>
+      <div class="qbody"><div class="qinner">No, it's a deliberate design decision that mirrors how real blockchains work. <strong>Mined blocks persist to disk</strong> as <code>block-N.json</code> — they're immutable permanent records. The <strong>mempool is volatile by design</strong>: pending transactions are unconfirmed, so they haven't earned permanence yet.<br><br>
+      In real Bitcoin, if your node restarts, your local mempool is cleared. Transactions that existed only in your node's memory are gone unless you or another node rebroadcasts them. The lesson: <span class="hl">the mempool is a staging area, not the blockchain</span>. Only mined blocks are permanent. This is actually a teaching feature — it demonstrates concretely why getting transactions confirmed quickly matters, and why waiting in the mempool carries real risk.</div></div>
+    </div>
+
+    <div class="qac">
+      <button class="qbtn" onclick="tqa(this)"><span class="qdiff de">EASY</span><span class="qq">How does the AI agent know about the blockchain state?</span><span class="qtog">+</span></button>
+      <div class="qbody"><div class="qinner">The LLM (Ollama/llama3.2) has no direct access to the blockchain. In <code>routes/chat.js</code>, the function <code>buildChainContext()</code> reads the in-memory <code>blockchain</code> object and serialises it into plain text: current block height, difficulty, chain validity, all wallet balances with shortened addresses, the last 5 blocks with miner info and transaction counts, mempool status.<br><br>
+      This text is injected into the <strong>system prompt</strong> before the user's question is appended, then the full prompt is sent to <code>http://ollama:11434/api/generate</code>. The model reasons over the context and produces an answer. This is the <span class="hl">RAG (Retrieval Augmented Generation) pattern</span> — instead of retraining the model on blockchain data, you inject live context at inference time. The quality of answers depends entirely on how well <code>buildChainContext()</code> is written, not on the model's training data.</div></div>
+    </div>
+
+    <div class="qac">
+      <button class="qbtn" onclick="tqa(this)"><span class="qdiff dm">MEDIUM</span><span class="qq">What is the difference between confirmed balance and available balance?</span><span class="qtog">+</span></button>
+      <div class="qbody"><div class="qinner"><strong>Confirmed balance</strong> is computed only from mined blocks — sum of all incoming transactions minus all outgoing transactions for an address. It's on-chain and immutable.<br><br>
+      <strong>Available balance</strong> = confirmed balance − sum of amounts in currently pending mempool transactions from this sender. If Alice has 100 confirmed coins and has a 60-coin transaction waiting in the mempool, her available balance is 40. A new 50-coin transaction is <span class="hl">rejected even though her confirmed balance is 100</span>.<br><br>
+      This prevents mempool-level double spending — you cannot broadcast five transactions each spending your full balance and hope one gets mined. The system locks outbound funds immediately on mempool entry. Implemented in <code>getAvailableBalance()</code> in Blockchain.js: it sums all pending <code>mempool</code> entries where <code>tx.from === address</code> and subtracts from confirmed balance.</div></div>
+    </div>
+
+    <div class="qac">
+      <button class="qbtn" onclick="tqa(this)"><span class="qdiff de">EASY</span><span class="qq">Why store each block as a separate JSON file instead of a database?</span><span class="qtog">+</span></button>
+      <div class="qbody"><div class="qinner">Pedagogical design choice. With one file per block: <code>ls data/blocks/</code> shows the chain growing. <code>cat block-3.json</code> reads raw block data. Edit a transaction amount → chain validation breaks immediately on next startup — you just physically demonstrated immutability. Delete a file → server detects incomplete chain. <span class="hl">None of this would be visible with a database.</span><br><br>
+      Files make blockchain concepts tangible. You can see exactly what a blockchain is: a sequence of cryptographically-linked data files. For production systems, you'd use LevelDB or RocksDB (as Ethereum and Bitcoin Core do) for performance. But for learning, files are pedagogically superior — no abstraction hides the truth from you.</div></div>
+    </div>
+
+    <div class="qac">
+      <button class="qbtn" onclick="tqa(this)"><span class="qdiff dh">HARD</span><span class="qq">How does the Web Worker mining work and why is it necessary?</span><span class="qtog">+</span></button>
+      <div class="qbody"><div class="qinner">JavaScript in the browser runs on a single thread. If you run a tight PoW loop directly in <code>app.js</code>, it <span class="hl">blocks the entire UI thread</span> — the page freezes, buttons stop responding, the chain explorer stops polling, the user sees a hung browser until mining completes (which could be seconds).<br><br>
+      Web Workers run in a separate background thread with no access to the DOM. When mining starts, <code>app.js</code> creates <code>new Worker('miner-worker.js')</code> and sends block data via <code>postMessage()</code>. The worker runs the hash loop independently. Every 500 nonces it posts a progress update back so the UI displays the live nonce count. When a valid nonce is found, it posts <code>{type:'found', nonce, hash}</code> and the main thread submits the block to <code>/api/submitBlock</code>. At any point, the user can stop mining — the worker is simply <code>.terminate()</code>d. This is the production pattern for CPU-intensive browser work: video encoding, image processing, cryptographic operations.</div></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+<footer class="footer">
+  <div class="fl">UEMF &nbsp;·&nbsp; Blockchain Course &nbsp;·&nbsp; Part 1 Capstone &nbsp;·&nbsp; Modules 0–6</div>
+  <div class="fr">MINERACE</div>
+</footer>
+
+<script>
+/* PARTICLE CANVAS */
+const C=document.getElementById('bgc'),X=C.getContext('2d');
+let W,H,pts=[];
+function rsz(){W=C.width=window.innerWidth;H=C.height=window.innerHeight}
+rsz();window.addEventListener('resize',rsz);
+class P{
+  constructor(){this.reset()}
+  reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-.5)*.35;this.vy=(Math.random()-.5)*.35;this.r=Math.random()*1.4+.3;this.op=Math.random()*.35+.05;this.col=Math.random()>.85?'16,185,129':Math.random()>.7?'34,211,238':'180,190,210'}
+  u(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W)this.vx*=-1;if(this.y<0||this.y>H)this.vy*=-1}
+  d(){X.beginPath();X.arc(this.x,this.y,this.r,0,Math.PI*2);X.fillStyle=`rgba(${this.col},${this.op})`;X.fill()}
+}
+const CNT=Math.min(100,Math.floor(window.innerWidth*window.innerHeight/14000));
+for(let i=0;i<CNT;i++)pts.push(new P());
+function conn(){
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+    const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<155){X.beginPath();X.moveTo(pts[i].x,pts[i].y);X.lineTo(pts[j].x,pts[j].y);X.strokeStyle=`rgba(16,185,129,${(1-d/155)*.07})`;X.lineWidth=.5;X.stroke()}
+  }
+}
+function anim(){X.clearRect(0,0,W,H);conn();pts.forEach(p=>{p.u();p.d()});requestAnimationFrame(anim)}
+anim();
+
+/* REVEAL */
+const ro=new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('in');
+      e.target.querySelectorAll('.gfill').forEach(b=>{const w=b.getAttribute('data-w');if(w)setTimeout(()=>b.style.width=w,150)});
+    }
+  });
+},{threshold:.07,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+setTimeout(()=>document.querySelectorAll('.gfill').forEach(b=>{const w=b.getAttribute('data-w');if(w)b.style.width=w}),500);
+
+/* ACTIVE NAV */
+const nls=document.querySelectorAll('.nlinks a');
+const so=new IntersectionObserver(es=>{
+  es.forEach(e=>{if(e.isIntersecting){nls.forEach(a=>a.classList.remove('act'));const l=document.querySelector(`.nlinks a[href="#${e.target.id}"]`);if(l)l.classList.add('act')}});
+},{threshold:.35});
+document.querySelectorAll('[id]').forEach(s=>{if(s.id)so.observe(s)});
+
+/* Q&A */
+function tqa(btn){
+  const c=btn.closest('.qac'),was=c.classList.contains('open');
+  document.querySelectorAll('.qac.open').forEach(x=>x.classList.remove('open'));
+  if(!was)c.classList.add('open');
+}
+
+/* COPY */
+function cpBlock(btn){
+  const pre=btn.closest('.cwrap').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText||pre.textContent).then(()=>{
+    btn.textContent='copied!';btn.style.borderColor='var(--green)';btn.style.color='var(--green)';
+    setTimeout(()=>{btn.textContent='copy';btn.style.borderColor='';btn.style.color=''},2000);
+  });
+}
+function cpCmd(el){
+  const t=el.querySelector('.cmdtxt').textContent;
+  navigator.clipboard.writeText(t).then(()=>{
+    const b=el.querySelector('.cmdc');if(b){b.textContent='copied!';setTimeout(()=>b.textContent='copy',2000)}
+  });
+}
+
+/* SMOOTH NAV */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+</script>
+</body>
+</html>

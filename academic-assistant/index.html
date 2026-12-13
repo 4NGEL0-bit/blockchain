@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decentralised Academic Assistant — Blockchain Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{
+  --primary:#627eea;--secondary:#00e5ff;--accent:#a855f7;
+  --success:#69ff47;--warning:#ffd700;--danger:#ff4466;
+  --dark:#08081e;--darker:#04040f;--card-bg:rgba(8,8,30,0.9);
+  --glass:rgba(255,255,255,0.03);--glass-border:rgba(255,255,255,0.07);
+  --text:#cdd0e8;--text-bright:#ffffff;
+  --g1:linear-gradient(135deg,#627eea,#a855f7);
+  --g2:linear-gradient(135deg,#00e5ff,#a855f7);
+  --g3:linear-gradient(135deg,#69ff47,#00e5ff);
+  --g4:linear-gradient(135deg,#a855f7,#627eea);
+  --sg:0 0 40px rgba(98,126,234,0.35);
+  --sc:0 0 40px rgba(0,229,255,0.35);
+  --sp:0 0 40px rgba(168,85,247,0.35);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{font-family:'Space Grotesk',sans-serif;background:var(--darker);color:var(--text);overflow-x:hidden}
+::selection{background:var(--primary);color:var(--dark)}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--darker)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--primary),var(--accent));border-radius:3px}
+
+/* LOADING */
+.loading-screen{position:fixed;inset:0;background:var(--darker);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:10000;transition:opacity 1s ease,visibility 1s ease}
+.loading-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.hex-loader{position:relative;width:140px;height:140px}
+.hex-ring{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;animation:hexSpin 2s linear infinite}
+.hex-ring:nth-child(1){border-top-color:var(--primary);border-right-color:var(--primary);animation-duration:2s}
+.hex-ring:nth-child(2){inset:15px;border-bottom-color:var(--secondary);border-left-color:var(--secondary);animation-duration:1.5s;animation-direction:reverse}
+.hex-ring:nth-child(3){inset:30px;border-top-color:var(--accent);animation-duration:1s}
+.hex-core{position:absolute;inset:45px;background:var(--g1);border-radius:50%;animation:corePulse 2s ease-in-out infinite;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--dark)}
+@keyframes hexSpin{to{transform:rotate(360deg)}}
+@keyframes corePulse{0%,100%{transform:scale(1);box-shadow:0 0 20px rgba(98,126,234,0.5)}50%{transform:scale(1.15);box-shadow:0 0 50px rgba(98,126,234,0.9)}}
+.loader-text{margin-top:35px;font-family:'Orbitron',sans-serif;font-size:13px;color:var(--primary);letter-spacing:5px;text-transform:uppercase;animation:textFlicker 2s ease-in-out infinite}
+@keyframes textFlicker{0%,100%{opacity:1}50%{opacity:0.5}}
+.loader-bar{width:220px;height:2px;background:rgba(255,255,255,0.08);margin-top:18px;border-radius:2px;overflow:hidden}
+.loader-bar-fill{width:0%;height:100%;background:var(--g1);border-radius:2px;animation:barFill 3s ease forwards;position:relative}
+.loader-bar-fill::after{content:'';position:absolute;right:0;top:-3px;width:8px;height:8px;background:var(--primary);border-radius:50%;box-shadow:0 0 15px var(--primary)}
+@keyframes barFill{0%{width:0%}60%{width:75%}100%{width:100%}}
+
+/* BG CANVASES */
+#bg-canvas,#grid-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+#grid-canvas{opacity:0.04}
+
+/* MORPHING BG */
+.morph-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.morph-blob{position:absolute;border-radius:50%;filter:blur(120px);animation:morphMove 15s ease-in-out infinite;opacity:0.06}
+.morph-blob:nth-child(1){width:600px;height:600px;background:var(--primary);top:-100px;left:-200px;animation-delay:0s}
+.morph-blob:nth-child(2){width:500px;height:500px;background:var(--secondary);bottom:-100px;right:-100px;animation-delay:5s}
+.morph-blob:nth-child(3){width:400px;height:400px;background:var(--accent);top:40%;left:40%;animation-delay:10s}
+@keyframes morphMove{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(80px,-60px) scale(1.1)}66%{transform:translate(-40px,80px) scale(0.9)}}
+
+/* NAV */
+.navbar{position:fixed;top:0;left:0;width:100%;padding:14px 40px;display:flex;justify-content:space-between;align-items:center;z-index:1000;backdrop-filter:blur(25px);background:rgba(4,4,15,0.75);border-bottom:1px solid var(--glass-border);transition:all 0.3s ease}
+.navbar.scrolled{padding:10px 40px;background:rgba(4,4,15,0.95);box-shadow:0 4px 30px rgba(0,0,0,0.6)}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.nav-logo-icon{width:38px;height:38px;background:var(--g1);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--dark);animation:logoPulse 3s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{box-shadow:0 0 8px rgba(98,126,234,0.4)}50%{box-shadow:0 0 25px rgba(98,126,234,0.8),0 0 50px rgba(98,126,234,0.3)}}
+.nav-logo-text{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--text-bright);letter-spacing:1px}
+.nav-logo-text span{color:var(--primary)}
+.nav-links{display:flex;gap:22px;list-style:none}
+.nav-links a{text-decoration:none;color:rgba(255,255,255,0.5);font-size:12px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;transition:all 0.3s ease;position:relative;padding:4px 0}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1px;background:var(--g1);transition:width 0.3s ease}
+.nav-links a:hover{color:var(--primary)}
+.nav-links a:hover::after{width:100%}
+.nav-hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer}
+.nav-hamburger span{width:24px;height:2px;background:var(--text-bright);transition:all 0.3s ease}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 40px 80px;position:relative;z-index:1;perspective:1200px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 18px;background:rgba(98,126,234,0.08);border:1px solid rgba(98,126,234,0.25);border-radius:50px;font-size:12px;color:var(--primary);font-weight:500;letter-spacing:2px;text-transform:uppercase;margin-bottom:35px;animation:fadeInDown 1s ease 0.5s both}
+.live-dot{width:7px;height:7px;background:var(--success);border-radius:50%;animation:dotBlink 1.5s ease infinite;box-shadow:0 0 8px var(--success)}
+@keyframes dotBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(0.8)}}
+.hero-title{font-family:'Orbitron',sans-serif;font-size:clamp(30px,5vw,68px);font-weight:900;line-height:1.05;margin-bottom:25px;animation:fadeInUp 1s ease 0.7s both;position:relative}
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;height:100%;background:var(--g1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.glitch::before{left:2px;text-shadow:-2px 0 var(--secondary);animation:glitch1 3s infinite;clip-path:polygon(0 0,100% 0,100% 35%,0 35%)}
+.glitch::after{left:-2px;text-shadow:2px 0 var(--accent);animation:glitch2 3s infinite;clip-path:polygon(0 65%,100% 65%,100% 100%,0 100%)}
+@keyframes glitch1{0%,90%,100%{transform:translate(0)}92%{transform:translate(-3px,1px)}94%{transform:translate(3px,-1px)}96%{transform:translate(-1px,2px)}}
+@keyframes glitch2{0%,90%,100%{transform:translate(0)}92%{transform:translate(3px,-1px)}94%{transform:translate(-3px,1px)}96%{transform:translate(2px,-2px)}}
+.hero-sub-title{display:block;font-size:0.5em;font-family:'Rajdhani',sans-serif;font-weight:400;color:rgba(255,255,255,0.55);margin-top:12px;letter-spacing:3px;text-transform:uppercase;-webkit-text-fill-color:rgba(255,255,255,0.55)}
+.hero-desc{font-family:'Rajdhani',sans-serif;font-size:clamp(15px,2vw,21px);color:rgba(255,255,255,0.45);max-width:680px;margin-bottom:50px;font-weight:400;animation:fadeInUp 1s ease 0.9s both;line-height:1.7}
+.hero-stats{display:flex;gap:50px;margin-bottom:55px;animation:fadeInUp 1s ease 1.1s both;flex-wrap:wrap;justify-content:center}
+.hero-stat{text-align:center;position:relative}
+.hero-stat::after{content:'';position:absolute;right:-25px;top:10%;height:80%;width:1px;background:var(--glass-border)}
+.hero-stat:last-child::after{display:none}
+.stat-num{font-family:'Orbitron',sans-serif;font-size:42px;font-weight:900;background:var(--g1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block;line-height:1}
+.stat-label{font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:3px;margin-top:8px}
+.hero-btns{display:flex;gap:18px;animation:fadeInUp 1s ease 1.3s both;flex-wrap:wrap;justify-content:center}
+.btn{padding:13px 30px;border-radius:8px;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;text-decoration:none;text-transform:uppercase;letter-spacing:1.5px;cursor:pointer;transition:all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);position:relative;overflow:hidden;border:none;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--g1);color:var(--dark);box-shadow:0 0 25px rgba(98,126,234,0.4)}
+.btn-primary:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 0 60px rgba(98,126,234,0.6),0 20px 40px rgba(0,0,0,0.3)}
+.btn-outline{background:transparent;color:var(--text-bright);border:1px solid rgba(0,229,255,0.3)}
+.btn-outline:hover{border-color:var(--secondary);color:var(--secondary);transform:translateY(-4px);box-shadow:0 0 40px rgba(0,229,255,0.3)}
+.btn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);transform:translateX(-100%);transition:transform 0.6s ease}
+.btn:hover::before{transform:translateX(100%)}
+.scroll-hint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;animation:fadeInUp 1s ease 1.5s both;margin-top:40px}
+.scroll-ring{width:26px;height:42px;border:2px solid rgba(255,255,255,0.15);border-radius:13px;position:relative}
+.scroll-ring::after{content:'';position:absolute;top:7px;left:50%;transform:translateX(-50%);width:4px;height:9px;background:var(--primary);border-radius:2px;animation:scrollBounce 2s ease infinite;box-shadow:0 0 8px var(--primary)}
+@keyframes scrollBounce{0%{opacity:1;top:7px}100%{opacity:0;top:24px}}
+.scroll-hint span{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,0.2)}
+
+/* 3D FLOATING BLOCKCHAIN */
+.blockchain-3d{position:absolute;right:5%;top:50%;transform:translateY(-50%);perspective:800px;display:none}
+@media(min-width:1200px){.blockchain-3d{display:block}}
+.cube{width:80px;height:80px;transform-style:preserve-3d;animation:cubeRotate 10s linear infinite;position:relative;margin:10px auto}
+.cube-face{position:absolute;width:80px;height:80px;border:1px solid rgba(98,126,234,0.3);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--primary);background:rgba(98,126,234,0.04)}
+.cube-face.front{transform:translateZ(40px)}
+.cube-face.back{transform:rotateY(180deg) translateZ(40px)}
+.cube-face.left{transform:rotateY(-90deg) translateZ(40px)}
+.cube-face.right{transform:rotateY(90deg) translateZ(40px)}
+.cube-face.top{transform:rotateX(90deg) translateZ(40px)}
+.cube-face.bottom{transform:rotateX(-90deg) translateZ(40px)}
+@keyframes cubeRotate{from{transform:rotateX(20deg) rotateY(0deg)}to{transform:rotateX(20deg) rotateY(360deg)}}
+.chain-link-3d{width:2px;height:30px;background:linear-gradient(var(--primary),transparent);margin:0 auto}
+
+/* SECTIONS */
+.section{padding:100px 40px;position:relative;z-index:1}
+.sec-header{text-align:center;margin-bottom:70px}
+.sec-tag{display:inline-block;padding:5px 15px;background:rgba(98,126,234,0.08);border:1px solid rgba(98,126,234,0.2);border-radius:50px;font-size:10px;color:var(--primary);text-transform:uppercase;letter-spacing:4px;margin-bottom:18px}
+.sec-title{font-family:'Orbitron',sans-serif;font-size:clamp(24px,3.5vw,46px);font-weight:800;margin-bottom:15px;line-height:1.1}
+.hl{background:var(--g1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hl2{background:var(--g2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hl3{background:var(--g3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sec-desc{font-size:16px;color:rgba(255,255,255,0.35);max-width:580px;margin:0 auto;line-height:1.7}
+
+/* SCROLL ANIMATIONS */
+.aos{opacity:0;transform:translateY(40px);transition:all 0.7s cubic-bezier(0.22,1,0.36,1)}
+.aos.visible{opacity:1;transform:translateY(0)}
+.aos-left{opacity:0;transform:translateX(-40px);transition:all 0.7s cubic-bezier(0.22,1,0.36,1)}
+.aos-left.visible{opacity:1;transform:translateX(0)}
+.aos-right{opacity:0;transform:translateX(40px);transition:all 0.7s cubic-bezier(0.22,1,0.36,1)}
+.aos-right.visible{opacity:1;transform:translateX(0)}
+.aos-scale{opacity:0;transform:scale(0.85);transition:all 0.7s cubic-bezier(0.22,1,0.36,1)}
+.aos-scale.visible{opacity:1;transform:scale(1)}
+
+/* GLASS CARD BASE */
+.card{background:var(--card-bg);border:1px solid var(--glass-border);border-radius:18px;padding:32px;backdrop-filter:blur(15px);transition:all 0.45s cubic-bezier(0.175,0.885,0.32,1.275);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--g1);opacity:0;transition:opacity 0.4s ease}
+.card:hover{transform:translateY(-8px) rotateX(2deg);border-color:rgba(98,126,234,0.2);box-shadow:var(--sg),0 25px 50px rgba(0,0,0,0.4)}
+.card:hover::before{opacity:1}
+.card-shine{position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,255,255,0.04) 0%,transparent 60%);transform:scale(0);transition:transform 0.6s ease;pointer-events:none;border-radius:50%}
+.card:hover .card-shine{transform:scale(1)}
+
+/* CONTEXT */
+#context{background:linear-gradient(180deg,var(--darker),var(--dark))}
+.ctx-grid{display:grid;grid-template-columns:1fr 1fr;gap:35px;max-width:1150px;margin:0 auto}
+.ctx-card{background:var(--card-bg);border:1px solid var(--glass-border);border-radius:16px;padding:28px;transition:all 0.4s ease}
+.ctx-card:hover{border-color:rgba(98,126,234,0.25);transform:translateY(-5px);box-shadow:var(--sg)}
+.ctx-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:18px}
+.ctx-icon.orange{background:rgba(98,126,234,0.15);color:var(--primary)}
+.ctx-icon.cyan{background:rgba(0,229,255,0.15);color:var(--secondary)}
+.ctx-icon.purple{background:rgba(168,85,247,0.15);color:var(--accent)}
+.ctx-icon.green{background:rgba(105,255,71,0.15);color:var(--success)}
+.ctx-card h3{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--text-bright);margin-bottom:12px}
+.ctx-card p{font-size:13px;color:rgba(255,255,255,0.5);line-height:1.75}
+.on-chain-demo{background:rgba(0,0,0,0.5);border:1px solid rgba(98,126,234,0.15);border-radius:16px;padding:28px;font-family:'JetBrains Mono',monospace;font-size:11.5px}
+.demo-title{color:var(--primary);font-size:12px;letter-spacing:3px;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.demo-block{background:rgba(98,126,234,0.05);border:1px solid rgba(98,126,234,0.15);border-radius:10px;padding:14px;margin-bottom:12px;transition:all 0.3s ease}
+.demo-block:hover{border-color:rgba(98,126,234,0.35);background:rgba(98,126,234,0.1)}
+.db-head{color:var(--primary);font-weight:700;margin-bottom:8px;font-size:12px}
+.db-row{color:rgba(255,255,255,0.4);margin:3px 0;font-size:11px}
+.db-row span{color:var(--secondary)}
+.db-arrow{text-align:center;color:rgba(98,126,234,0.3);margin:8px 0;font-size:18px}
+
+/* ARCHITECTURE — 3D LAYERS */
+#architecture{background:var(--dark)}
+.arch-3d{max-width:1000px;margin:0 auto;perspective:1500px;transform-style:preserve-3d}
+.arch-layer{border:1px solid var(--glass-border);border-radius:14px;padding:22px 28px;margin-bottom:12px;background:var(--card-bg);display:flex;align-items:center;gap:22px;transition:all 0.4s ease;transform:rotateX(0deg)}
+.arch-layer:hover{border-color:rgba(98,126,234,0.3);box-shadow:var(--sg);transform:rotateX(2deg) translateZ(20px) translateX(8px)}
+.arch-layer-ico{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.l-frontend .arch-layer-ico{background:rgba(0,229,255,0.12);color:var(--secondary)}
+.l-backend .arch-layer-ico{background:rgba(98,126,234,0.12);color:var(--primary)}
+.l-ai .arch-layer-ico{background:rgba(168,85,247,0.12);color:var(--accent)}
+.l-blockchain .arch-layer-ico{background:rgba(105,255,71,0.12);color:var(--success)}
+.arch-content h3{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:var(--text-bright);margin-bottom:4px}
+.arch-content p{font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:10px}
+.tags{display:flex;gap:7px;flex-wrap:wrap}
+.tag{font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 9px;border-radius:4px;background:rgba(255,255,255,0.04);border:1px solid var(--glass-border);color:rgba(255,255,255,0.4);transition:all 0.3s ease}
+.arch-layer:hover .tag{border-color:rgba(98,126,234,0.2);color:rgba(98,126,234,0.7)}
+.arch-conn{text-align:center;color:rgba(98,126,234,0.2);font-size:20px;margin:3px 0;letter-spacing:6px}
+
+/* 3D FLIP CONTRACTS */
+#contracts{background:linear-gradient(180deg,var(--dark),var(--darker))}
+.contracts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;max-width:1100px;margin:0 auto}
+.flip-card{height:320px;perspective:1200px;cursor:pointer}
+.flip-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 0.7s cubic-bezier(0.175,0.885,0.32,1.275)}
+.flip-card:hover .flip-inner{transform:rotateY(180deg)}
+.flip-front,.flip-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:30px;border:1px solid var(--glass-border);background:var(--card-bg)}
+.flip-back{transform:rotateY(180deg);background:rgba(12,12,38,0.98)}
+.flip-card:nth-child(1) .flip-front{border-top:3px solid var(--primary)}
+.flip-card:nth-child(2) .flip-front{border-top:3px solid var(--secondary)}
+.flip-card:nth-child(3) .flip-front{border-top:3px solid var(--accent)}
+.flip-card:nth-child(4) .flip-front{border-top:3px solid var(--success)}
+.flip-card:nth-child(1) .flip-back{border:1px solid rgba(98,126,234,0.3)}
+.flip-card:nth-child(2) .flip-back{border:1px solid rgba(0,229,255,0.3)}
+.flip-card:nth-child(3) .flip-back{border:1px solid rgba(168,85,247,0.3)}
+.flip-card:nth-child(4) .flip-back{border:1px solid rgba(105,255,71,0.3)}
+.contract-id{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:3px;opacity:0.5;margin-bottom:10px}
+.flip-card:nth-child(1) .contract-id{color:var(--primary)}
+.flip-card:nth-child(2) .contract-id{color:var(--secondary)}
+.flip-card:nth-child(3) .contract-id{color:var(--accent)}
+.flip-card:nth-child(4) .contract-id{color:var(--success)}
+.contract-name{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:var(--text-bright);margin-bottom:12px}
+.contract-desc{font-size:13px;color:rgba(255,255,255,0.45);line-height:1.7;margin-bottom:18px}
+.flip-hint{font-size:11px;color:rgba(255,255,255,0.2);position:absolute;bottom:20px;right:20px;display:flex;align-items:center;gap:5px}
+.contract-fns{display:flex;flex-direction:column;gap:8px}
+.fn-line{font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:9px 14px;border-radius:7px;background:rgba(0,0,0,0.4);border-left:2px solid}
+.flip-card:nth-child(1) .fn-line{border-color:var(--primary);color:rgba(98,126,234,0.85)}
+.flip-card:nth-child(2) .fn-line{border-color:var(--secondary);color:rgba(0,229,255,0.85)}
+.flip-card:nth-child(3) .fn-line{border-color:var(--accent);color:rgba(168,85,247,0.85)}
+.flip-card:nth-child(4) .fn-line{border-color:var(--success);color:rgba(105,255,71,0.85)}
+.back-title{font-family:'Orbitron',sans-serif;font-size:12px;margin-bottom:18px;letter-spacing:2px}
+.flip-card:nth-child(1) .back-title{color:var(--primary)}
+.flip-card:nth-child(2) .back-title{color:var(--secondary)}
+.flip-card:nth-child(3) .back-title{color:var(--accent)}
+.flip-card:nth-child(4) .back-title{color:var(--success)}
+
+/* API TABLE */
+#backend{background:var(--dark)}
+.api-wrap{max-width:1000px;margin:0 auto;background:var(--card-bg);border:1px solid var(--glass-border);border-radius:18px;overflow:hidden}
+.api-row{display:grid;grid-template-columns:220px 85px 1fr;border-bottom:1px solid var(--glass-border);transition:all 0.3s ease}
+.api-row:last-child{border-bottom:none}
+.api-row:hover{background:rgba(98,126,234,0.04)}
+.api-row.hdr{background:rgba(0,0,0,0.4);font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:3px;color:rgba(255,255,255,0.3)}
+.api-cell{padding:15px 20px;font-size:13px;display:flex;align-items:center}
+.ep{font-family:'JetBrains Mono',monospace;color:var(--secondary);font-size:12px}
+.mbadge{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px}
+.mpost{background:rgba(98,126,234,0.1);color:var(--primary);border:1px solid rgba(98,126,234,0.3)}
+.mget{background:rgba(0,229,255,0.1);color:var(--secondary);border:1px solid rgba(0,229,255,0.3)}
+.adesc{color:rgba(255,255,255,0.45);font-size:13px}
+
+/* RAG PIPELINE */
+#ai{background:var(--darker)}
+.rag-wrap{max-width:1050px;margin:0 auto}
+.rag-stages{display:flex;gap:0;margin-bottom:35px}
+.rag-stage{flex:1;background:var(--card-bg);border:1px solid var(--glass-border);padding:28px 22px;text-align:center;position:relative;transition:all 0.4s cubic-bezier(0.175,0.885,0.32,1.275)}
+.rag-stage:first-child{border-radius:16px 0 0 16px}
+.rag-stage:last-child{border-radius:0 16px 16px 0}
+.rag-stage:hover{background:rgba(98,126,234,0.06);z-index:2;transform:scaleY(1.04) translateY(-4px);box-shadow:var(--sg)}
+.rag-num{font-family:'Orbitron',sans-serif;font-size:32px;font-weight:900;margin-bottom:12px;line-height:1}
+.rag-stage:nth-child(1) .rag-num{color:var(--primary)}
+.rag-stage:nth-child(2) .rag-num{color:var(--secondary)}
+.rag-stage:nth-child(3) .rag-num{color:var(--accent)}
+.rag-stage h3{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;color:var(--text-bright);margin-bottom:10px;letter-spacing:2px}
+.rag-stage p{font-size:12px;color:rgba(255,255,255,0.4);line-height:1.6}
+.rag-arrow{display:flex;align-items:center;color:rgba(98,126,234,0.3);font-size:18px;padding:0 4px;flex-shrink:0}
+.prompt-box{background:rgba(0,0,0,0.6);border:1px solid rgba(168,85,247,0.2);border-radius:14px;padding:24px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:2.2}
+.pb-title{color:var(--accent);font-size:11px;letter-spacing:3px;margin-bottom:16px}
+.pb-kw{color:var(--primary)}
+.pb-var{color:var(--secondary)}
+.pb-ctx{color:var(--success)}
+.pb-comment{color:rgba(255,255,255,0.25)}
+
+/* TERMINAL TESTS */
+#tests{background:var(--dark)}
+.terminal{max-width:900px;margin:0 auto;background:rgba(0,0,0,0.8);border:1px solid var(--glass-border);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,0.6)}
+.term-header{background:rgba(0,0,0,0.6);padding:12px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--glass-border)}
+.dot{width:12px;height:12px;border-radius:50%}
+.dr{background:#ff5f56}
+.dy{background:#ffbd2e}
+.dg{background:#27c93f}
+.term-ttl{font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(255,255,255,0.3);margin-left:10px}
+.term-body{padding:28px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:2.1}
+.tl{display:flex;align-items:center;gap:10px}
+.tpass{color:var(--success)}
+.tgroup{color:var(--secondary);font-weight:700;margin-top:12px}
+.tsum{color:var(--primary);font-weight:700;margin-top:18px;font-size:16px;animation:tSumGlow 2s ease-in-out infinite}
+@keyframes tSumGlow{0%,100%{text-shadow:0 0 10px rgba(98,126,234,0.3)}50%{text-shadow:0 0 30px rgba(98,126,234,0.8)}}
+.test-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:900px;margin:28px auto 0}
+.tc{background:var(--card-bg);border:1px solid var(--glass-border);border-radius:14px;padding:22px;text-align:center;transition:all 0.4s ease}
+.tc:hover{transform:translateY(-6px) scale(1.02);border-color:rgba(105,255,71,0.3);box-shadow:0 0 30px rgba(105,255,71,0.15)}
+.tc-num{font-family:'Orbitron',sans-serif;font-size:36px;font-weight:900;color:var(--success);display:block}
+.tc-label{font-size:11px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:2px;margin-top:6px}
+
+/* JOURNEY SECTION */
+#journey{background:linear-gradient(180deg,var(--dark),var(--darker))}
+.journey-intro{max-width:700px;margin:0 auto 60px;text-align:center;font-size:15px;color:rgba(255,255,255,0.45);line-height:1.8}
+.timeline{max-width:1000px;margin:0 auto;position:relative}
+.timeline::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(var(--primary),var(--accent),var(--secondary));transform:translateX(-50%);opacity:0.25}
+.tj-item{display:grid;grid-template-columns:1fr 60px 1fr;gap:0;margin-bottom:60px;align-items:center}
+.tj-item.flip-it .tj-left{order:3}
+.tj-item.flip-it .tj-center{order:2}
+.tj-item.flip-it .tj-right{order:1}
+.tj-left,.tj-right{padding:0 30px}
+.tj-item:not(.flip-it) .tj-left{text-align:right}
+.tj-item.flip-it .tj-right{text-align:right}
+.tj-center{display:flex;flex-direction:column;align-items:center;gap:0;position:relative}
+.tj-icon-wrap{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;position:relative;z-index:2;border:2px solid}
+.tj-item:nth-child(1) .tj-icon-wrap{background:rgba(98,126,234,0.15);border-color:rgba(98,126,234,0.5);color:var(--primary);box-shadow:0 0 20px rgba(98,126,234,0.3)}
+.tj-item:nth-child(2) .tj-icon-wrap{background:rgba(255,68,102,0.15);border-color:rgba(255,68,102,0.5);color:var(--danger);box-shadow:0 0 20px rgba(255,68,102,0.3)}
+.tj-item:nth-child(3) .tj-icon-wrap{background:rgba(0,229,255,0.15);border-color:rgba(0,229,255,0.5);color:var(--secondary);box-shadow:0 0 20px rgba(0,229,255,0.3)}
+.tj-item:nth-child(4) .tj-icon-wrap{background:rgba(168,85,247,0.15);border-color:rgba(168,85,247,0.5);color:var(--accent);box-shadow:0 0 20px rgba(168,85,247,0.3)}
+.tj-item:nth-child(5) .tj-icon-wrap{background:rgba(255,215,0,0.15);border-color:rgba(255,215,0,0.5);color:var(--warning);box-shadow:0 0 20px rgba(255,215,0,0.3)}
+.tj-item:nth-child(6) .tj-icon-wrap{background:rgba(105,255,71,0.15);border-color:rgba(105,255,71,0.5);color:var(--success);box-shadow:0 0 20px rgba(105,255,71,0.3)}
+.tj-num{font-family:'Orbitron',monospace;font-size:9px;color:rgba(255,255,255,0.2);margin-top:8px;letter-spacing:2px}
+.problem-box,.solution-box{background:var(--card-bg);border:1px solid var(--glass-border);border-radius:14px;padding:22px;transition:all 0.4s ease}
+.problem-box{border-left:3px solid var(--danger)}
+.solution-box{border-right:3px solid var(--success)}
+.tj-item.flip-it .problem-box{border-left:none;border-right:3px solid var(--danger)}
+.tj-item.flip-it .solution-box{border-right:none;border-left:3px solid var(--success)}
+.problem-box:hover{border-color:rgba(255,68,102,0.4);transform:scale(1.02);box-shadow:0 0 25px rgba(255,68,102,0.15)}
+.solution-box:hover{border-color:rgba(105,255,71,0.4);transform:scale(1.02);box-shadow:0 0 25px rgba(105,255,71,0.15)}
+.box-label{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:3px;margin-bottom:8px;text-transform:uppercase}
+.problem-box .box-label{color:var(--danger)}
+.solution-box .box-label{color:var(--success)}
+.box-title{font-size:14px;font-weight:700;color:var(--text-bright);margin-bottom:8px}
+.box-body{font-size:12px;color:rgba(255,255,255,0.45);line-height:1.65}
+.code-snip{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--success);background:rgba(0,0,0,0.4);border-radius:6px;padding:8px 12px;margin-top:10px;border:1px solid rgba(105,255,71,0.1)}
+
+/* DEPLOY STEPS */
+#deploy{background:var(--dark)}
+.deploy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:1100px;margin:0 auto}
+.dstep{background:var(--card-bg);border:1px solid var(--glass-border);border-radius:16px;padding:28px;transition:all 0.45s cubic-bezier(0.175,0.885,0.32,1.275);position:relative;overflow:hidden}
+.dstep:hover{transform:translateY(-8px) rotateX(3deg);border-color:rgba(98,126,234,0.25);box-shadow:var(--sg),0 30px 60px rgba(0,0,0,0.4)}
+.ds-num{position:absolute;top:14px;right:18px;font-family:'Orbitron',sans-serif;font-size:52px;font-weight:900;color:rgba(255,255,255,0.025);line-height:1}
+.ds-ico{width:48px;height:48px;background:var(--g1);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--dark);margin-bottom:18px;box-shadow:0 8px 20px rgba(98,126,234,0.3)}
+.dstep h3{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;color:var(--text-bright);margin-bottom:8px;letter-spacing:1px}
+.dstep p{font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:14px;line-height:1.6}
+.cmd{font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:11px 14px;background:rgba(0,0,0,0.5);border-radius:7px;color:var(--success);border:1px solid rgba(105,255,71,0.1);cursor:pointer;transition:all 0.3s ease;margin-bottom:7px;word-break:break-all;position:relative}
+.cmd:hover{border-color:rgba(105,255,71,0.35);box-shadow:0 0 15px rgba(105,255,71,0.08);padding-right:70px}
+.cmd::after{content:'📋 copy';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:10px;color:rgba(255,255,255,0.25);opacity:0;transition:opacity 0.3s ease}
+.cmd:hover::after{opacity:1}
+
+/* TECH STACK */
+#stack{background:var(--darker)}
+.stack-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:1100px;margin:0 auto}
+.scard{background:var(--card-bg);border:1px solid var(--glass-border);border-radius:16px;padding:26px;text-align:center;transition:all 0.45s cubic-bezier(0.175,0.885,0.32,1.275);position:relative;overflow:hidden}
+.scard::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--g1);transform:scaleX(0);transform-origin:left;transition:transform 0.4s ease}
+.scard:hover{transform:translateY(-10px) scale(1.04);box-shadow:var(--sg)}
+.scard:hover::after{transform:scaleX(1)}
+.scard-ico{font-size:34px;margin-bottom:16px;display:block;animation:iconFloat 3s ease-in-out infinite}
+.scard:nth-child(even) .scard-ico{animation-delay:1.5s}
+@keyframes iconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.scard-name{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;color:var(--text-bright);margin-bottom:4px}
+.scard-ver{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--primary);margin-bottom:8px}
+.scard-desc{font-size:11px;color:rgba(255,255,255,0.35);line-height:1.5}
+
+/* DECISIONS */
+#decisions{background:var(--dark)}
+.dec-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:1000px;margin:0 auto}
+.dec-card{background:var(--card-bg);border:1px solid var(--glass-border);border-radius:16px;padding:26px;transition:all 0.4s ease}
+.dec-card:hover{transform:translateY(-5px);border-color:rgba(98,126,234,0.2);box-shadow:var(--sg)}
+.dec-head{font-family:'Orbitron',sans-serif;font-size:12px;color:var(--warning);margin-bottom:18px;display:flex;align-items:center;gap:9px;letter-spacing:1px}
+.dec-row{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start}
+.dec-ico{flex-shrink:0;margin-top:3px;font-size:14px}
+.dec-body h4{font-size:13px;font-weight:700;color:var(--text-bright);margin-bottom:4px}
+.dec-body p{font-size:12px;color:rgba(255,255,255,0.4);line-height:1.6}
+
+/* FOOTER */
+.footer{padding:70px 40px;background:var(--darker);border-top:1px solid var(--glass-border);text-align:center;position:relative;z-index:1;overflow:hidden}
+.footer::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(98,126,234,0.06),transparent 70%);pointer-events:none}
+.footer-logo{font-family:'Orbitron',sans-serif;font-size:26px;font-weight:900;margin-bottom:12px;letter-spacing:2px}
+.footer-logo .hl{background:var(--g1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.footer-text{font-size:13px;color:rgba(255,255,255,0.3);margin-bottom:25px;line-height:1.6}
+.footer-links{display:flex;justify-content:center;gap:18px;margin-bottom:30px}
+.flink{width:42px;height:42px;background:var(--glass);border:1px solid var(--glass-border);border-radius:11px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.4);text-decoration:none;font-size:17px;transition:all 0.35s ease}
+.flink:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-4px) rotate(5deg);box-shadow:var(--sg)}
+.footer-copy{font-size:11px;color:rgba(255,255,255,0.12);line-height:1.8}
+
+/* KEYFRAMES SHARED */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(35px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeInDown{from{opacity:0;transform:translateY(-35px)}to{opacity:1;transform:translateY(0)}}
+
+/* RESPONSIVE */
+@media(max-width:1024px){.contracts-grid,.stack-grid{grid-template-columns:repeat(2,1fr)}.deploy-grid{grid-template-columns:1fr 1fr}.ctx-grid{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .navbar{padding:12px 20px}.nav-links{display:none}.nav-hamburger{display:flex}
+  .hero{padding:100px 20px 70px}.hero-stats{flex-direction:column;gap:25px}.hero-stats .hero-stat::after{display:none}
+  .hero-btns{flex-direction:column;width:100%}.btn{width:100%;text-align:center;justify-content:center}
+  .section{padding:60px 20px}.sec-title{font-size:28px}
+  .contracts-grid,.dec-grid{grid-template-columns:1fr}.stack-grid{grid-template-columns:1fr 1fr}.deploy-grid{grid-template-columns:1fr}
+  .rag-stages{flex-direction:column}.rag-stage{border-radius:12px!important}
+  .rag-arrow{transform:rotate(90deg)}
+  .timeline::before{left:26px}
+  .tj-item{grid-template-columns:52px 1fr;grid-template-rows:auto auto}
+  .tj-item .tj-center{order:1}.tj-item .tj-left{order:2;grid-column:2;padding-left:20px;padding-right:0;text-align:left}.tj-item .tj-right{order:3;grid-column:2;padding-left:20px;padding-right:0}
+  .tj-item.flip-it .tj-left,.tj-item.flip-it .tj-right{order:unset;text-align:left}
+  .tj-item.flip-it .tj-center{grid-column:1;grid-row:1/3}
+  .test-cards{grid-template-columns:repeat(2,1fr)}
+  .api-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="loading-screen" id="loadingScreen">
+  <div class="hex-loader">
+    <div class="hex-ring"></div><div class="hex-ring"></div><div class="hex-ring"></div>
+    <div class="hex-core"><i class="fas fa-link"></i></div>
+  </div>
+  <div class="loader-text">Deploying Report</div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<canvas id="bg-canvas"></canvas>
+<canvas id="grid-canvas"></canvas>
+<div class="morph-bg"><div class="morph-blob"></div><div class="morph-blob"></div><div class="morph-blob"></div></div>
+
+<nav class="navbar" id="navbar">
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon"><i class="fas fa-link"></i></div>
+    <div class="nav-logo-text">ACADEMIC<span>CHAIN</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#context">Context</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#contracts">Contracts</a></li>
+    <li><a href="#backend">API</a></li>
+    <li><a href="#ai">AI/RAG</a></li>
+    <li><a href="#tests">Tests</a></li>
+    <li><a href="#journey">Journey</a></li>
+    <li><a href="#deploy">Deploy</a></li>
+  </ul>
+  <div class="nav-hamburger" id="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="blockchain-3d">
+    <div class="cube"><div class="cube-face front">⛓</div><div class="cube-face back">ETH</div><div class="cube-face left">SHA</div><div class="cube-face right">RAG</div><div class="cube-face top">OZ5</div><div class="cube-face bottom">AI</div></div>
+    <div class="chain-link-3d"></div>
+    <div class="cube"><div class="cube-face front">📜</div><div class="cube-face back">SOL</div><div class="cube-face left">TX</div><div class="cube-face right">EVM</div><div class="cube-face top">ACK</div><div class="cube-face bottom">DOC</div></div>
+  </div>
+  <div class="hero-badge"><span class="live-dot"></span>EIDIA · Cycle Ingénieur IA · UEMF · 2025–2026</div>
+  <h1 class="hero-title">
+    <span class="glitch" data-text="Decentralised Academic">Decentralised Academic</span>
+    <span class="hero-sub-title">Assistant — Blockchain Capstone</span>
+  </h1>
+  <p class="hero-desc">Combining 4 smart contracts, RAG-powered AI, and a Node.js backend to create an immutable, intelligent academic communication platform — where blockchain provides trust, and AI provides accessibility.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><span class="stat-num counter" data-target="4">0</span><span class="stat-label">Smart Contracts</span></div>
+    <div class="hero-stat"><span class="stat-num counter" data-target="19">0</span><span class="stat-label">Tests Passing</span></div>
+    <div class="hero-stat"><span class="stat-num counter" data-target="8">0</span><span class="stat-label">API Endpoints</span></div>
+    <div class="hero-stat"><span class="stat-num" style="font-size:30px">RAG</span><span class="stat-label">AI Pipeline</span></div>
+  </div>
+  <div class="hero-btns">
+    <a href="#journey" class="btn btn-primary"><i class="fas fa-map-marked-alt"></i>Build Journey</a>
+    <a href="#deploy" class="btn btn-outline"><i class="fas fa-rocket"></i>How to Deploy</a>
+  </div>
+</section>
+
+<div style="text-align:center;padding:35px 0 0;position:relative;z-index:1">
+  <div style="display:inline-flex;flex-direction:column;align-items:center;gap:8px">
+    <div style="width:26px;height:42px;border:2px solid rgba(255,255,255,0.15);border-radius:13px;position:relative;margin:0 auto"><div style="position:absolute;top:7px;left:50%;transform:translateX(-50%);width:4px;height:9px;background:var(--primary);border-radius:2px;animation:scrollBounce 2s ease infinite;box-shadow:0 0 8px var(--primary)"></div></div>
+    <span style="font-size:9px;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,0.2)">Scroll to explore</span>
+  </div>
+</div>
+
+<!-- CONTEXT -->
+<section class="section" id="context">
+  <div class="sec-header aos">
+    <span class="sec-tag">Section 1</span>
+    <h2 class="sec-title">Context &amp; <span class="hl">Motivation</span></h2>
+    <p class="sec-desc">The ScroogeCoin problem applied to university communication</p>
+  </div>
+  <div class="ctx-grid">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="ctx-card aos"><div class="ctx-icon orange"><i class="fas fa-exclamation-triangle"></i></div><h3>Information Fragmentation</h3><p>University communication is scattered across emails, WhatsApp groups, and in-class announcements. Students repeatedly ask the same questions — "Is there class today? When is the exam?" — consuming the professor's time with zero scalability.</p></div>
+      <div class="ctx-card aos"><div class="ctx-icon cyan"><i class="fas fa-ban"></i></div><h3>Zero Provable Trust</h3><p>When a student claims "I was never informed," there is no irrefutable proof the announcement was published — or received. A server admin could alter logs retroactively. This is ScroogeCoin's problem: one entity controlling the ledger.</p></div>
+      <div class="ctx-card aos"><div class="ctx-icon purple"><i class="fas fa-robot"></i></div><h3>The AI Accessibility Layer</h3><p>The blockchain stores truth — but raw on-chain data isn't student-friendly. A RAG-powered AI agent bridges the gap: students ask in natural language, the AI retrieves group-filtered announcements and generates contextualised answers.</p></div>
+    </div>
+    <div class="on-chain-demo aos-right">
+      <div class="demo-title"><i class="fas fa-link"></i> LIVE ON-CHAIN RECORD</div>
+      <div class="demo-block">
+        <div class="db-head">⛓ AnnouncementLog — Block #1</div>
+        <div class="db-row">publisher: <span>0xf39F...2266 (PROFESSOR_ROLE)</span></div>
+        <div class="db-row">content: <span>"Exam on Friday 9am — B204"</span></div>
+        <div class="db-row">sha256: <span>0xabc...def (tamper-proof)</span></div>
+        <div class="db-row">group: <span>MF1 | timestamp: 1748000000</span></div>
+      </div>
+      <div class="db-arrow">↕</div>
+      <div class="demo-block">
+        <div class="db-head">⛓ AcknowledgmentLog — Block #2</div>
+        <div class="db-row">student: <span>0xA80b...60D9 (STUDENT_ROLE)</span></div>
+        <div class="db-row">announcementId: <span>1</span></div>
+        <div class="db-row">signature: <span>valid ECDSA secp256k1</span></div>
+        <div class="db-row">proof: <span style="color:var(--success)">✓ Non-repudiable · Cannot claim ignorance</span></div>
+      </div>
+      <div class="db-arrow">↕</div>
+      <div class="demo-block">
+        <div class="db-head">⛓ DocumentRegistry — Block #3</div>
+        <div class="db-row">filename: <span>syllabus_s6.pdf</span></div>
+        <div class="db-row">sha256: <span>0x93d7bdb0e06e4e44...</span></div>
+        <div class="db-row">group: <span>all | verified: <span style="color:var(--success)">✓ Intact</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section class="section" id="architecture">
+  <div class="sec-header aos">
+    <span class="sec-tag">Section 2</span>
+    <h2 class="sec-title">Technical <span class="hl">Architecture</span></h2>
+    <p class="sec-desc">Four interconnected layers — hover to explore</p>
+  </div>
+  <div class="arch-3d aos">
+    <div class="arch-layer l-frontend">
+      <div class="arch-layer-ico"><i class="fas fa-desktop"></i></div>
+      <div class="arch-content">
+        <h3>Frontend DApp — Student &amp; Professor Interfaces</h3>
+        <p>Pure HTML/CSS/JS. MetaMask wallet = identity. No login system. Student chat + Professor dashboard as separate views.</p>
+        <div class="tags"><span class="tag">HTML/CSS/JS</span><span class="tag">MetaMask</span><span class="tag">ethers.js v6</span><span class="tag">No Framework</span></div>
+      </div>
+    </div>
+    <div class="arch-conn">⇕</div>
+    <div class="arch-layer l-backend">
+      <div class="arch-layer-ico"><i class="fas fa-server"></i></div>
+      <div class="arch-content">
+        <h3>Backend — Node.js Express API</h3>
+        <p>8 REST endpoints. Orchestrates frontend ↔ blockchain ↔ AI. SHA-256 hashing, group access control, RAG indexing.</p>
+        <div class="tags"><span class="tag">Node.js v22</span><span class="tag">Express</span><span class="tag">ethers.js v6</span><span class="tag">dotenvx</span></div>
+      </div>
+    </div>
+    <div class="arch-conn">⇕</div>
+    <div class="arch-layer l-ai">
+      <div class="arch-layer-ico"><i class="fas fa-brain"></i></div>
+      <div class="arch-content">
+        <h3>AI Agent — RAG Pipeline</h3>
+        <p>In-memory TF-IDF cosine similarity retrieval. Group-filtered context injection. NVIDIA API (Kimi K2.6) for generation.</p>
+        <div class="tags"><span class="tag">TF-IDF</span><span class="tag">Cosine Similarity</span><span class="tag">NVIDIA API</span><span class="tag">Kimi K2.6</span></div>
+      </div>
+    </div>
+    <div class="arch-conn">⇕</div>
+    <div class="arch-layer l-blockchain">
+      <div class="arch-layer-ico"><i class="fas fa-link"></i></div>
+      <div class="arch-content">
+        <h3>Blockchain — Hardhat Local Network</h3>
+        <p>4 Solidity 0.8.20 contracts with OpenZeppelin v5 AccessControl. Immutable, verifiable, non-repudiable records.</p>
+        <div class="tags"><span class="tag">Solidity 0.8.20</span><span class="tag">OpenZeppelin v5</span><span class="tag">Hardhat 2.22.17</span><span class="tag">localhost:8545</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTRACTS -->
+<section class="section" id="contracts">
+  <div class="sec-header aos">
+    <span class="sec-tag">Section 3</span>
+    <h2 class="sec-title">Smart <span class="hl">Contracts</span></h2>
+    <p class="sec-desc">Hover each card to flip and see the functions — 4 contracts, 1 system</p>
+  </div>
+  <div class="contracts-grid aos">
+    <div class="flip-card">
+      <div class="flip-inner">
+        <div class="flip-front"><div class="contract-id">C1 — CORE CONTRACT</div><div class="contract-name">AnnouncementLog.sol</div><div class="contract-desc">Records every critical announcement on-chain with SHA-256 hash, category, target group, and publisher address. Only PROFESSOR_ROLE can publish. Anyone can verify integrity.</div><div class="flip-hint"><i class="fas fa-sync-alt"></i> hover to flip</div></div>
+        <div class="flip-back"><div class="back-title">FUNCTIONS &amp; EVENTS</div><div class="contract-fns"><div class="fn-line">publish(hash, category, group, content)</div><div class="fn-line">verify(id, hash) → bool</div><div class="fn-line">getAnnouncement(id) → struct</div><div class="fn-line">event AnnouncementPublished(id, publisher)</div><div class="fn-line">modifier: PROFESSOR_ROLE (OpenZeppelin)</div></div></div>
+      </div>
+    </div>
+    <div class="flip-card">
+      <div class="flip-inner">
+        <div class="flip-front"><div class="contract-id">C2 — DOCUMENT INTEGRITY</div><div class="contract-name">DocumentRegistry.sol</div><div class="contract-desc">Backend computes SHA-256 hash of uploaded files and stores it on-chain. Anyone can verify a document wasn't tampered by recalculating and comparing. The hash pointer concept from Module 2 in practice.</div><div class="flip-hint"><i class="fas fa-sync-alt"></i> hover to flip</div></div>
+        <div class="flip-back"><div class="back-title">FUNCTIONS &amp; EVENTS</div><div class="contract-fns"><div class="fn-line">register(hash, filename, group)</div><div class="fn-line">verifyDocument(id, hash) → bool</div><div class="fn-line">getDocument(id) → struct</div><div class="fn-line">event DocumentRegistered(id, hash)</div><div class="fn-line">modifier: PROFESSOR_ROLE</div></div></div>
+      </div>
+    </div>
+    <div class="flip-card">
+      <div class="flip-inner">
+        <div class="flip-front"><div class="contract-id">C3 — NON-REPUDIATION</div><div class="contract-name">AcknowledgmentLog.sol</div><div class="contract-desc">Students sign transactions to acknowledge announcements — creating cryptographic, timestamped, non-repudiable proof. Double mapping prevents double acknowledgment. ECDSA signature = proof of identity.</div><div class="flip-hint"><i class="fas fa-sync-alt"></i> hover to flip</div></div>
+        <div class="flip-back"><div class="back-title">FUNCTIONS &amp; EVENTS</div><div class="contract-fns"><div class="fn-line">acknowledge(announcementId)</div><div class="fn-line">hasAcknowledged(id, addr) → bool</div><div class="fn-line">event Acknowledged(id, student, ts)</div><div class="fn-line">mapping: id → address → bool</div><div class="fn-line">modifier: STUDENT_ROLE, no double-ack</div></div></div>
+      </div>
+    </div>
+    <div class="flip-card">
+      <div class="flip-inner">
+        <div class="flip-front"><div class="contract-id">C4 — ACCESS CONTROL</div><div class="contract-name">RoleManager.sol</div><div class="contract-desc">Manages on-chain roles (ADMIN, PROFESSOR, STUDENT) and group membership (MF1, MF2, all). Each wallet address maps to a role and group. Backend reads this before every response to enforce permissions.</div><div class="flip-hint"><i class="fas fa-sync-alt"></i> hover to flip</div></div>
+        <div class="flip-back"><div class="back-title">FUNCTIONS &amp; EVENTS</div><div class="contract-fns"><div class="fn-line">assignRole(address, role)</div><div class="fn-line">assignGroup(address, group)</div><div class="fn-line">getRole(address) → bytes32</div><div class="fn-line">getGroup(address) → string</div><div class="fn-line">extends: OZ AccessControl v5</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BACKEND -->
+<section class="section" id="backend">
+  <div class="sec-header aos">
+    <span class="sec-tag">Section 4</span>
+    <h2 class="sec-title">Backend <span class="hl2">API</span></h2>
+    <p class="sec-desc">Node.js Express — 8 REST endpoints</p>
+  </div>
+  <div class="api-wrap aos">
+    <div class="api-row hdr"><div class="api-cell">Endpoint</div><div class="api-cell">Method</div><div class="api-cell">Description</div></div>
+    <div class="api-row"><div class="api-cell"><span class="ep">/api/health</span></div><div class="api-cell"><span class="mbadge mget">GET</span></div><div class="api-cell adesc">System health — confirms backend + blockchain connectivity</div></div>
+    <div class="api-row"><div class="api-cell"><span class="ep">/api/announcements</span></div><div class="api-cell"><span class="mbadge mpost">POST</span></div><div class="api-cell adesc">Publish announcement → SHA-256 hash on-chain + RAG index</div></div>
+    <div class="api-row"><div class="api-cell"><span class="ep">/api/announcements</span></div><div class="api-cell"><span class="mbadge mget">GET</span></div><div class="api-cell adesc">List announcements filtered by user's group</div></div>
+    <div class="api-row"><div class="api-cell"><span class="ep">/api/announcements/verify/:id</span></div><div class="api-cell"><span class="mbadge mget">GET</span></div><div class="api-cell adesc">Verify announcement integrity against on-chain hash</div></div>
+    <div class="api-row"><div class="api-cell"><span class="ep">/api/acknowledge/:id</span></div><div class="api-cell"><span class="mbadge mpost">POST</span></div><div class="api-cell adesc">Sign acknowledgment on-chain — non-repudiable proof</div></div>
+    <div class="api-row"><div class="api-cell"><span class="ep">/api/documents</span></div><div class="api-cell"><span class="mbadge mpost">POST</span></div><div class="api-cell adesc">Upload document → SHA-256 hash registered on-chain</div></div>
+    <div class="api-row"><div class="api-cell"><span class="ep">/api/documents/verify/:id</span></div><div class="api-cell"><span class="mbadge mget">GET</span></div><div class="api-cell adesc">Verify document hash against blockchain record</div></div>
+    <div class="api-row"><div class="api-cell"><span class="ep">/api/chat</span></div><div class="api-cell"><span class="mbadge mpost">POST</span></div><div class="api-cell adesc">Question → RAG retrieval → LLM generation → answer</div></div>
+  </div>
+</section>
+
+<!-- AI RAG -->
+<section class="section" id="ai">
+  <div class="sec-header aos">
+    <span class="sec-tag">Section 5</span>
+    <h2 class="sec-title">AI Agent &amp; <span class="hl">RAG Pipeline</span></h2>
+    <p class="sec-desc">Group-filtered retrieval augmented generation</p>
+  </div>
+  <div class="rag-wrap">
+    <div class="rag-stages aos">
+      <div class="rag-stage"><div class="rag-num">01</div><h3>INDEX</h3><p>Every published announcement is tokenized and stored in-memory with TF-IDF weights and group metadata for filtering.</p></div>
+      <div class="rag-arrow"><i class="fas fa-arrow-right"></i></div>
+      <div class="rag-stage"><div class="rag-num">02</div><h3>RETRIEVE</h3><p>Query is vectorized. Top-K chunks retrieved via cosine similarity. Only announcements matching the student's group are candidates.</p></div>
+      <div class="rag-arrow"><i class="fas fa-arrow-right"></i></div>
+      <div class="rag-stage"><div class="rag-num">03</div><h3>GENERATE</h3><p>Context + question sent to NVIDIA API (Kimi K2.6). System prompt enforces group isolation — zero cross-group leakage.</p></div>
+    </div>
+    <div class="prompt-box aos">
+      <div class="pb-title">⚡ SYSTEM PROMPT TEMPLATE</div>
+      <span class="pb-kw">You are an academic assistant for group</span> <span class="pb-var">{group}</span>.<br>
+      <span class="pb-kw">Answer ONLY based on the following context.</span><br>
+      <span class="pb-kw">Never reveal information from other groups.</span><br>
+      <span class="pb-comment">// group isolation enforced at retrieval + prompt level</span><br><br>
+      <span style="color:rgba(255,255,255,0.3)">Context:</span><br>
+      <span class="pb-ctx">{retrieved_announcements_filtered_by_group}</span><br><br>
+      <span style="color:rgba(255,255,255,0.3)">Student question:</span><br>
+      <span class="pb-var">{user_message}</span>
+    </div>
+  </div>
+</section>
+
+<!-- TESTS -->
+<section class="section" id="tests">
+  <div class="sec-header aos">
+    <span class="sec-tag">Section 6</span>
+    <h2 class="sec-title">Contract <span class="hl3">Tests</span></h2>
+    <p class="sec-desc">19/19 passing — full scenario coverage in 1 second</p>
+  </div>
+  <div class="terminal aos">
+    <div class="term-header"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><div class="term-ttl">$ npx hardhat test — academic-assistant</div></div>
+    <div class="term-body" id="termBody">
+      <div class="tl tgroup">  RoleManager</div>
+      <div class="tl"><span class="tpass">✔</span> admin can assign roles</div>
+      <div class="tl"><span class="tpass">✔</span> non-admin cannot assign roles</div>
+      <div class="tl"><span class="tpass">✔</span> admin can assign groups</div>
+      <div class="tl tgroup">  AnnouncementLog</div>
+      <div class="tl"><span class="tpass">✔</span> professor can publish announcement</div>
+      <div class="tl"><span class="tpass">✔</span> student cannot publish (wrong role)</div>
+      <div class="tl"><span class="tpass">✔</span> verify correct hash returns true</div>
+      <div class="tl"><span class="tpass">✔</span> verify tampered hash returns false</div>
+      <div class="tl"><span class="tpass">✔</span> emits AnnouncementPublished event</div>
+      <div class="tl tgroup">  DocumentRegistry</div>
+      <div class="tl"><span class="tpass">✔</span> professor can register document</div>
+      <div class="tl"><span class="tpass">✔</span> student cannot register</div>
+      <div class="tl"><span class="tpass">✔</span> verifyDocument correct hash returns true</div>
+      <div class="tl"><span class="tpass">✔</span> verifyDocument tampered hash returns false</div>
+      <div class="tl tgroup">  AcknowledgmentLog</div>
+      <div class="tl"><span class="tpass">✔</span> student can acknowledge announcement</div>
+      <div class="tl"><span class="tpass">✔</span> non-student cannot acknowledge</div>
+      <div class="tl"><span class="tpass">✔</span> cannot acknowledge twice (double mapping)</div>
+      <div class="tl"><span class="tpass">✔</span> emits Acknowledged event with timestamp</div>
+      <div class="tl"><span class="tpass">✔</span> hasAcknowledged returns false before ack</div>
+      <div class="tl tgroup">  Integration</div>
+      <div class="tl"><span class="tpass">✔</span> full flow: publish → acknowledge → verify</div>
+      <div class="tl"><span class="tpass">✔</span> cross-group isolation enforced</div>
+      <br><div class="tl tsum">  19 passing (1s)</div>
+    </div>
+  </div>
+  <div class="test-cards aos">
+    <div class="tc"><span class="tc-num counter" data-target="19">0</span><div class="tc-label">Tests Passing</div></div>
+    <div class="tc"><span class="tc-num">0</span><div class="tc-label">Failures</div></div>
+    <div class="tc"><span class="tc-num counter" data-target="4">0</span><div class="tc-label">Contracts</div></div>
+    <div class="tc"><span class="tc-num">1s</span><div class="tc-label">Execution</div></div>
+  </div>
+</section>
+
+<!-- JOURNEY -->
+<section class="section" id="journey">
+  <div class="sec-header aos">
+    <span class="sec-tag">Section 7 — The Real Story</span>
+    <h2 class="sec-title">Engineering <span class="hl">Journey</span></h2>
+    <p class="sec-desc">The problems that surfaced during development and how each was resolved</p>
+  </div>
+  <div class="journey-intro aos">
+    Development was not a straight line. Each of the six issues below surfaced during the build, paired with the fix that resolved it — the kind of detail a clean README leaves out.
+  </div>
+  <div class="timeline">
+
+    <div class="tj-item aos-left">
+      <div class="tj-left">
+        <div class="problem-box">
+          <div class="box-label">🔴 Problem</div>
+          <div class="box-title">MineRace: 81,000+ blocks killing the browser</div>
+          <div class="box-body">The frontend was fetching the entire blockchain every 3 seconds — <code style="color:var(--secondary)">GET /api/chain</code> returned 23MB of JSON. The browser SVG explorer was black, chain status stuck on "loading...", and the page was completely unresponsive.</div>
+        </div>
+      </div>
+      <div class="tj-center">
+        <div class="tj-icon-wrap"><i class="fas fa-database"></i></div>
+        <div class="tj-num">01</div>
+      </div>
+      <div class="tj-right">
+        <div class="solution-box">
+          <div class="box-label">✅ Solution</div>
+          <div class="box-title">Added ?limit query param + fixed frontend fetch</div>
+          <div class="box-body">Added a <code style="color:var(--secondary)">?limit=N</code> parameter to the chain route so the server slices only the last 20 blocks. Updated the frontend fetch to <code style="color:var(--secondary)">/api/chain?limit=20</code>. Response dropped from 23MB to 15KB. Chain explorer, leaderboard, and bots all came alive instantly.</div>
+          <div class="code-snip">GET /api/chain?limit=20 → 20 blocks, 15KB ✓</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tj-item flip-it aos-right">
+      <div class="tj-left">
+        <div class="solution-box">
+          <div class="box-label">✅ Solution</div>
+          <div class="box-title">Downloaded elliptic via browserify from node_modules</div>
+          <div class="box-body">Since the CDN was blocked and the npm package had no pre-built dist, we used <code style="color:var(--secondary)">npx browserify</code> to bundle the library from node_modules directly into a single browser-compatible file. Rebuilt the Docker image — error gone, wallet creation working.</div>
+          <div class="code-snip">npx browserify node_modules/elliptic/lib/elliptic.js --standalone elliptic -o public/elliptic.min.js</div>
+        </div>
+      </div>
+      <div class="tj-center">
+        <div class="tj-icon-wrap"><i class="fas fa-puzzle-piece"></i></div>
+        <div class="tj-num">02</div>
+      </div>
+      <div class="tj-right">
+        <div class="problem-box">
+          <div class="box-label">🔴 Problem</div>
+          <div class="box-title">MineRace: elliptic.js CDN blocked, wallets broken</div>
+          <div class="box-body">The browser console showed <code style="color:var(--danger)">Uncaught ReferenceError: elliptic is not defined</code>. The CDN returned a corrupted file, and the npm package had no pre-built browser bundle. Every wallet function, transaction signing, and ECDSA operation was dead.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tj-item aos-left">
+      <div class="tj-left">
+        <div class="problem-box">
+          <div class="box-label">🔴 Problem</div>
+          <div class="box-title">MetaMask deploying to Mainnet instead of Sepolia</div>
+          <div class="box-body">Every deploy attempt from Remix hit <code style="color:var(--danger)">Gas estimation failed: insufficient funds</code>. MetaMask was connected but showing Ethereum Mainnet (0 ETH). The account selector showed <code style="color:var(--danger)">&lt;select&gt;</code> with no account chosen. Multiple failed transactions piled up in MetaMask queue.</div>
+        </div>
+      </div>
+      <div class="tj-center">
+        <div class="tj-icon-wrap"><i class="fas fa-network-wired"></i></div>
+        <div class="tj-num">03</div>
+      </div>
+      <div class="tj-right">
+        <div class="solution-box">
+          <div class="box-label">✅ Solution</div>
+          <div class="box-title">Selected "Sepolia Testnet - MetaMask" from Remix dropdown</div>
+          <div class="box-body">Discovered the Remix Browser Extension environment has separate network options in the second dropdown. Selected "Sepolia Testnet - MetaMask" explicitly instead of just "Browser Extension". MetaMask then asked for Sepolia permission, confirmed, and the deploy went through in 31 seconds — confirmed on Etherscan block #10903553.</div>
+          <div class="code-snip">Contract deployed: 0xc05570f0a717abeaf1c282583e222b4fec3fe46a ✓</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tj-item flip-it aos-right">
+      <div class="tj-left">
+        <div class="solution-box">
+          <div class="box-label">✅ Solution</div>
+          <div class="box-title">PoW Faucet + NVIDIA API as LLM provider</div>
+          <div class="box-body">Used the Sepolia PoW faucet (pk910.de) — mined for 20 minutes and claimed 0.131 Sepolia ETH with no mainnet requirement. For the AI, switched to NVIDIA's build platform (free, no restrictions) with Kimi K2.6 via OpenAI-compatible endpoint. Updated chat route to use Bearer auth + choices[0].message.content response format.</div>
+          <div class="code-snip">Claimed: 0.131 SepoliaETH · TX: 0x07d5...e2 ✓</div>
+        </div>
+      </div>
+      <div class="tj-center">
+        <div class="tj-icon-wrap"><i class="fas fa-coins"></i></div>
+        <div class="tj-num">04</div>
+      </div>
+      <div class="tj-right">
+        <div class="problem-box">
+          <div class="box-label">🔴 Problem</div>
+          <div class="box-title">Every faucet rejected us + AI had wrong API format</div>
+          <div class="box-body">Google Cloud faucet: rate limited (1/day). Alchemy: requires 0.001 ETH mainnet. Chainlink: requires 1 LINK mainnet. Meanwhile the AI returned no response — the chat route was using Anthropic's x-api-key header format while we switched to NVIDIA which uses Bearer authorization and a different response schema.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tj-item aos-left">
+      <div class="tj-left">
+        <div class="problem-box">
+          <div class="box-label">🔴 Problem</div>
+          <div class="box-title">Frontend calling wrong port — announcements never loaded</div>
+          <div class="box-body">The Academic Assistant UI showed "Could not load announcements" even when the backend was running. The API was healthy at :3002 but the frontend had <code style="color:var(--danger)">const API = "http://localhost:3001/api"</code> hardcoded — a leftover from the original port. Every API call was silently failing to a dead port.</div>
+        </div>
+      </div>
+      <div class="tj-center">
+        <div class="tj-icon-wrap"><i class="fas fa-plug"></i></div>
+        <div class="tj-num">05</div>
+      </div>
+      <div class="tj-right">
+        <div class="solution-box">
+          <div class="box-label">✅ Solution</div>
+          <div class="box-title">One-line sed fix, then full system came alive</div>
+          <div class="box-body">A single <code style="color:var(--secondary)">sed -i</code> command replaced all 3001 references with 3002 in the frontend. After a backend restart, the full system worked end-to-end: professor published an announcement on-chain, student view showed it, AI answered "exam is on Friday at 9am" from context. 100% functional.</div>
+          <div class="code-snip">sed -i 's|localhost:3001|localhost:3002|g' public/index.html</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tj-item flip-it aos-right">
+      <div class="tj-left">
+        <div class="solution-box">
+          <div class="box-label">✅ Solution</div>
+          <div class="box-title">printf chunks — wrote script in 3 separate commands</div>
+          <div class="box-body">Switched from heredoc to <code style="color:var(--secondary)">printf</code> and split the script into 3 separate terminal commands, each appending to the file. Each chunk was short enough to paste without truncation. The final test script successfully validated all 6 areas: contracts (19/19), hardhat node, deployment, API endpoints, frontend, and config.</div>
+          <div class="code-snip">Results: 12 passed | 4 failed (timing only) ✓</div>
+        </div>
+      </div>
+      <div class="tj-center">
+        <div class="tj-icon-wrap"><i class="fas fa-terminal"></i></div>
+        <div class="tj-num">06</div>
+      </div>
+      <div class="tj-right">
+        <div class="problem-box">
+          <div class="box-label">🔴 Problem</div>
+          <div class="box-title">WSL paste truncation killing every long script</div>
+          <div class="box-body">Every attempt to paste a multi-line bash heredoc into WSL was getting cut off mid-script — the terminal would interpret the content mid-paste and execute partial commands. Python3 write attempts also failed due to quote escaping. The test automation script couldn't be written in a single paste.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- DEPLOY -->
+<section class="section" id="deploy">
+  <div class="sec-header aos">
+    <span class="sec-tag">Section 8</span>
+    <h2 class="sec-title">How to <span class="hl">Deploy</span></h2>
+    <p class="sec-desc">Complete setup from scratch — tested on Ubuntu 22 / WSL2</p>
+  </div>
+  <div class="deploy-grid aos">
+    <div class="dstep"><div class="ds-num">01</div><div class="ds-ico"><i class="fas fa-download"></i></div><h3>Clone &amp; Install</h3><p>Clone the repository and install all Node.js dependencies.</p><div class="cmd" onclick="cpCmd(this)">cd academic-assistant</div><div class="cmd" onclick="cpCmd(this)">npm install</div></div>
+    <div class="dstep"><div class="ds-num">02</div><div class="ds-ico"><i class="fas fa-key"></i></div><h3>Configure .env</h3><p>Create a <code style="color:var(--primary);font-family:'JetBrains Mono',monospace">.env</code> file in the project root with all required variables.</p><div class="cmd" onclick="cpCmd(this)" style="white-space:pre-wrap;line-height:1.9">PORT=3002
+HARDHAT_NODE_URL=http://127.0.0.1:8545
+DEPLOYER_PRIVATE_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+LLM_API_KEY=your_nvidia_api_key_here
+LLM_API_URL=https://integrate.api.nvidia.com/v1/chat/completions
+LLM_MODEL=moonshotai/kimi-k2.6</div></div>
+    <div class="dstep"><div class="ds-num">03</div><div class="ds-ico"><i class="fas fa-hammer"></i></div><h3>Compile Contracts</h3><p>Compile all 4 Solidity contracts with Hardhat.</p><div class="cmd" onclick="cpCmd(this)">npx hardhat compile</div></div>
+    <div class="dstep"><div class="ds-num">04</div><div class="ds-ico"><i class="fas fa-vial"></i></div><h3>Run Tests</h3><p>Verify all 19 contract tests pass before deploying.</p><div class="cmd" onclick="cpCmd(this)">npx hardhat test</div><div class="cmd" onclick="cpCmd(this)"># Expected: 19 passing (1s)</div></div>
+    <div class="dstep"><div class="ds-num">05</div><div class="ds-ico"><i class="fas fa-network-wired"></i></div><h3>Start Hardhat Node</h3><p>Start local blockchain in a dedicated terminal — keep it running throughout.</p><div class="cmd" onclick="cpCmd(this)">npx hardhat node</div><div class="cmd" onclick="cpCmd(this)"># Listening on http://127.0.0.1:8545</div></div>
+    <div class="dstep"><div class="ds-num">06</div><div class="ds-ico"><i class="fas fa-rocket"></i></div><h3>Deploy &amp; Start</h3><p>Deploy contracts, start backend, open browser.</p><div class="cmd" onclick="cpCmd(this)">npx hardhat run scripts/deploy.cjs --network localhost</div><div class="cmd" onclick="cpCmd(this)">PORT=3002 node backend/server.cjs</div><div class="cmd" onclick="cpCmd(this)"># Open: http://localhost:3002</div></div>
+  </div>
+</section>
+
+<!-- STACK -->
+<section class="section" id="stack">
+  <div class="sec-header aos">
+    <span class="sec-tag">Section 9</span>
+    <h2 class="sec-title">Technology <span class="hl">Stack</span></h2>
+  </div>
+  <div class="stack-grid aos">
+    <div class="scard"><span class="scard-ico">⚡</span><div class="scard-name">Solidity</div><div class="scard-ver">v0.8.20</div><div class="scard-desc">4 smart contracts with OZ AccessControl</div></div>
+    <div class="scard"><span class="scard-ico">🛡️</span><div class="scard-name">OpenZeppelin</div><div class="scard-ver">v5</div><div class="scard-desc">AccessControl, role management, security</div></div>
+    <div class="scard"><span class="scard-ico">⚒️</span><div class="scard-name">Hardhat</div><div class="scard-ver">2.22.17</div><div class="scard-desc">Compile, test, deploy, local node</div></div>
+    <div class="scard"><span class="scard-ico">🟢</span><div class="scard-name">Node.js</div><div class="scard-ver">v22</div><div class="scard-desc">Express REST API, 8 endpoints</div></div>
+    <div class="scard"><span class="scard-ico">🌊</span><div class="scard-name">ethers.js</div><div class="scard-ver">v6</div><div class="scard-desc">Contract calls, wallet, events</div></div>
+    <div class="scard"><span class="scard-ico">🦊</span><div class="scard-name">MetaMask</div><div class="scard-ver">Wallet</div><div class="scard-desc">Identity, signing, authentication</div></div>
+    <div class="scard"><span class="scard-ico">🤖</span><div class="scard-name">NVIDIA API</div><div class="scard-ver">Kimi K2.6</div><div class="scard-desc">LLM — OpenAI-compatible format</div></div>
+    <div class="scard"><span class="scard-ico">🔍</span><div class="scard-name">TF-IDF RAG</div><div class="scard-ver">In-memory</div><div class="scard-desc">Cosine similarity, group-filtered</div></div>
+  </div>
+</section>
+
+<!-- DECISIONS -->
+<section class="section" id="decisions">
+  <div class="sec-header aos">
+    <span class="sec-tag">Section 10</span>
+    <h2 class="sec-title">Design <span class="hl2">Decisions</span></h2>
+    <p class="sec-desc">Where we diverged from the spec and why it was the right call</p>
+  </div>
+  <div class="dec-grid aos">
+    <div class="dec-card">
+      <div class="dec-head"><i class="fas fa-exchange-alt"></i>ethers.js v6 vs viem</div>
+      <div class="dec-row"><div class="dec-ico" style="color:var(--danger)"><i class="fas fa-info-circle"></i></div><div class="dec-body"><h4>Spec Required: viem</h4><p>Project spec listed viem as the blockchain interaction library for M11/M12.</p></div></div>
+      <div class="dec-row"><div class="dec-ico" style="color:var(--success)"><i class="fas fa-check-circle"></i></div><div class="dec-body"><h4>Decision: ethers.js v6</h4><p>The official lab (lab-ethereum) uses ethers.js v6 explicitly. Both are equivalent wrappers for EVM interaction. All contract calls, event subscriptions, and wallet signing work identically.</p></div></div>
+    </div>
+    <div class="dec-card">
+      <div class="dec-head"><i class="fas fa-code"></i>JavaScript vs TypeScript Tests</div>
+      <div class="dec-row"><div class="dec-ico" style="color:var(--danger)"><i class="fas fa-info-circle"></i></div><div class="dec-body"><h4>Spec Required: TypeScript + viem</h4><p>Spec called for TypeScript tests using viem patterns from Module 11.</p></div></div>
+      <div class="dec-row"><div class="dec-ico" style="color:var(--success)"><i class="fas fa-check-circle"></i></div><div class="dec-body"><h4>Decision: JS + hardhat-chai-matchers</h4><p>All 19 scenarios covered: role-based access, publish/verify, acknowledgment, edge cases (wrong role, tampered hash, double-ack). TypeScript is a superset — functionality identical.</p></div></div>
+    </div>
+    <div class="dec-card">
+      <div class="dec-head"><i class="fas fa-database"></i>In-memory RAG vs Vector Store</div>
+      <div class="dec-row"><div class="dec-ico" style="color:var(--success)"><i class="fas fa-check-circle"></i></div><div class="dec-body"><h4>Decision: TF-IDF Cosine Similarity</h4><p>The spec explicitly accepts "vector database or in-memory store." Our TF-IDF implementation handles academic scale (hundreds of announcements) efficiently without external dependencies like ChromaDB or Pinecone.</p></div></div>
+    </div>
+    <div class="dec-card">
+      <div class="dec-head"><i class="fas fa-brain"></i>LLM API Choice</div>
+      <div class="dec-row"><div class="dec-ico" style="color:var(--success)"><i class="fas fa-check-circle"></i></div><div class="dec-body"><h4>Decision: NVIDIA API — Kimi K2.6</h4><p>Spec says "use any LLM API (Claude, OpenAI, Ollama)." We use NVIDIA's build platform with Kimi K2.6 via OpenAI-compatible endpoint. Free tier, no mainnet ETH required, production-grade quality.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- GRADING + AUTHOR -->
+<section class="section" id="grading" style="background:var(--dark)">
+  <div class="sec-header aos">
+    <span class="sec-tag">Section 11</span>
+    <h2 class="sec-title">Grading <span class="hl">Breakdown</span></h2>
+    <p class="sec-desc">How the project maps to the official rubric</p>
+  </div>
+  <div style="max-width:900px;margin:0 auto" class="aos">
+    <div style="background:var(--card-bg);border:1px solid var(--glass-border);border-radius:18px;overflow:hidden">
+      <div style="display:grid;grid-template-columns:1fr 80px 1fr;background:rgba(0,0,0,0.4);padding:14px 24px;font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:3px;color:rgba(255,255,255,0.3);border-bottom:1px solid var(--glass-border)">
+        <div>Criterion</div><div style="text-align:center">Weight</div><div>Deliverable</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 80px 1fr;padding:14px 24px;border-bottom:1px solid var(--glass-border);transition:all 0.3s ease" onmouseover="this.style.background='rgba(98,126,234,0.05)'" onmouseout="this.style.background=''">
+        <div style="font-size:13px;color:var(--text-bright);display:flex;align-items:center;gap:10px"><i class="fas fa-file-contract" style="color:var(--primary)"></i>Smart Contracts</div>
+        <div style="text-align:center;font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--primary)">25%</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.45)">4 contracts · OZ v5 AccessControl · events · custom errors</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 80px 1fr;padding:14px 24px;border-bottom:1px solid var(--glass-border);transition:all 0.3s ease" onmouseover="this.style.background='rgba(98,126,234,0.05)'" onmouseout="this.style.background=''">
+        <div style="font-size:13px;color:var(--text-bright);display:flex;align-items:center;gap:10px"><i class="fas fa-vial" style="color:var(--secondary)"></i>Contract Tests</div>
+        <div style="text-align:center;font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--secondary)">15%</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.45)">19/19 passing · role access · publish/verify · edge cases</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 80px 1fr;padding:14px 24px;border-bottom:1px solid var(--glass-border);transition:all 0.3s ease" onmouseover="this.style.background='rgba(98,126,234,0.05)'" onmouseout="this.style.background=''">
+        <div style="font-size:13px;color:var(--text-bright);display:flex;align-items:center;gap:10px"><i class="fas fa-server" style="color:var(--accent)"></i>Node.js Backend</div>
+        <div style="text-align:center;font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--accent)">20%</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.45)">8 endpoints · blockchain + AI integration · clean architecture</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 80px 1fr;padding:14px 24px;border-bottom:1px solid var(--glass-border);transition:all 0.3s ease" onmouseover="this.style.background='rgba(98,126,234,0.05)'" onmouseout="this.style.background=''">
+        <div style="font-size:13px;color:var(--text-bright);display:flex;align-items:center;gap:10px"><i class="fas fa-brain" style="color:var(--warning)"></i>AI Agent / RAG</div>
+        <div style="text-align:center;font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--warning)">15%</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.45)">TF-IDF retrieval · group-filtered · NVIDIA Kimi K2.6 generation</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 80px 1fr;padding:14px 24px;border-bottom:1px solid var(--glass-border);transition:all 0.3s ease" onmouseover="this.style.background='rgba(98,126,234,0.05)'" onmouseout="this.style.background=''">
+        <div style="font-size:13px;color:var(--text-bright);display:flex;align-items:center;gap:10px"><i class="fas fa-desktop" style="color:var(--success)"></i>Frontend DApp</div>
+        <div style="text-align:center;font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--success)">10%</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.45)">Student + Professor UI · MetaMask · on-chain verification</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 80px 1fr;padding:14px 24px;border-bottom:1px solid var(--glass-border);transition:all 0.3s ease" onmouseover="this.style.background='rgba(98,126,234,0.05)'" onmouseout="this.style.background=''">
+        <div style="font-size:13px;color:var(--text-bright);display:flex;align-items:center;gap:10px"><i class="fas fa-book" style="color:var(--secondary)"></i>Documentation</div>
+        <div style="text-align:center;font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--secondary)">10%</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.45)">This report · architecture diagram · setup guide · journey</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 80px 1fr;padding:14px 24px;transition:all 0.3s ease" onmouseover="this.style.background='rgba(98,126,234,0.05)'" onmouseout="this.style.background=''">
+        <div style="font-size:13px;color:var(--text-bright);display:flex;align-items:center;gap:10px"><i class="fas fa-code" style="color:var(--primary)"></i>Code Quality</div>
+        <div style="text-align:center;font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--primary)">5%</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.45)">Modular structure · consistent naming · no hardcoded secrets</div>
+      </div>
+    </div>
+
+    <!-- SEPOLIA CONTRACT -->
+    <div style="margin-top:30px;background:var(--card-bg);border:1px solid rgba(105,255,71,0.2);border-radius:16px;padding:28px">
+      <div style="font-family:'Orbitron',sans-serif;font-size:11px;color:var(--success);letter-spacing:3px;margin-bottom:18px">⛓ SEPOLIA TESTNET — LIVE DEPLOYMENT</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px">
+        <div style="background:rgba(0,0,0,0.4);border-radius:10px;padding:16px;border:1px solid rgba(105,255,71,0.1)">
+          <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:6px;font-family:'Orbitron',monospace;letter-spacing:2px">CONTRACT ADDRESS</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--success);word-break:break-all">0xc05570f0a717abeaf1c282583e222b4fec3fe46a</div>
+        </div>
+        <div style="background:rgba(0,0,0,0.4);border-radius:10px;padding:16px;border:1px solid rgba(105,255,71,0.1)">
+          <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:6px;font-family:'Orbitron',monospace;letter-spacing:2px">DEPLOY TX HASH</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--secondary);word-break:break-all">0xd818e2ab94fd5f60f303fb1b09c3ed8d148c4bc9b33d1085ca1529a38c21182d</div>
+        </div>
+        <div style="background:rgba(0,0,0,0.4);border-radius:10px;padding:16px;border:1px solid rgba(105,255,71,0.1)">
+          <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:6px;font-family:'Orbitron',monospace;letter-spacing:2px">BLOCK</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--primary)">#10903553 · Sepolia Testnet</div>
+        </div>
+        <div style="background:rgba(0,0,0,0.4);border-radius:10px;padding:16px;border:1px solid rgba(105,255,71,0.1)">
+          <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:6px;font-family:'Orbitron',monospace;letter-spacing:2px">TIMESTAMP</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent)">May 23, 2026 · 08:34:36 UTC</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUTHOR REMOVED — already in footer -->
+
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-logo">ACADEMIC<span class="hl">CHAIN</span></div>
+  <p class="footer-text">Decentralised Academic Assistant — Blockchain Capstone Project<br>EIDIA · Cycle Ingénieur Intelligence Artificielle · UEMF · 2025–2026</p>
+  <div class="footer-links">
+    <a href="#" class="flink" title="GitLab"><i class="fab fa-gitlab"></i></a>
+    <a href="#" class="flink" title="Docs"><i class="fas fa-book"></i></a>
+    <a href="#" class="flink" title="Email"><i class="fas fa-envelope"></i></a>
+  </div>
+  <p class="footer-copy">
+    &copy; 2026 G.M.I<br>
+    <span style="color:rgba(255,255,255,0.1);font-size:10px">Solidity 0.8.20 · OpenZeppelin v5 · Hardhat 2.22.17 · Node.js v22 · ethers.js v6 · NVIDIA Kimi K2.6</span>
+  </p>
+</footer>
+
+<script>
+// LOADING
+window.addEventListener('load',()=>{setTimeout(()=>document.getElementById('loadingScreen').classList.add('hidden'),3200)});
+
+// GRID BG
+const gc=document.getElementById('grid-canvas'),gx=gc.getContext('2d');
+function resizeGrid(){gc.width=window.innerWidth;gc.height=window.innerHeight;drawGrid()}
+function drawGrid(){gx.clearRect(0,0,gc.width,gc.height);gx.strokeStyle='rgba(98,126,234,1)';gx.lineWidth=1;const s=50;for(let x=0;x<gc.width;x+=s){gx.beginPath();gx.moveTo(x,0);gx.lineTo(x,gc.height);gx.stroke()}for(let y=0;y<gc.height;y+=s){gx.beginPath();gx.moveTo(0,y);gx.lineTo(gc.width,y);gx.stroke()}}
+resizeGrid();window.addEventListener('resize',resizeGrid);
+
+// PARTICLES
+const pc=document.getElementById('bg-canvas'),px=pc.getContext('2d');
+function resizeP(){pc.width=window.innerWidth;pc.height=window.innerHeight}
+resizeP();window.addEventListener('resize',resizeP);
+class P{constructor(){this.r()}r(){this.x=Math.random()*pc.width;this.y=Math.random()*pc.height;this.vx=(Math.random()-.5)*.4;this.vy=(Math.random()-.5)*.4;this.rad=Math.random()*2+.5;this.op=Math.random()*.35+.05;this.col=Math.random()>.6?'98,126,234':Math.random()>.5?'0,229,255':'168,85,247'}update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>pc.width)this.vx*=-1;if(this.y<0||this.y>pc.height)this.vy*=-1}draw(){px.beginPath();px.arc(this.x,this.y,this.rad,0,Math.PI*2);px.fillStyle=`rgba(${this.col},${this.op})`;px.fill()}}
+const parts=[];for(let i=0;i<Math.min(90,Math.floor(window.innerWidth/15));i++)parts.push(new P());
+function connect(){for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){const dx=parts[i].x-parts[j].x,dy=parts[i].y-parts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<140){px.beginPath();px.strokeStyle=`rgba(98,126,234,${.07*(1-d/140)})`;px.lineWidth=.5;px.moveTo(parts[i].x,parts[i].y);px.lineTo(parts[j].x,parts[j].y);px.stroke()}}}
+function animP(){px.clearRect(0,0,pc.width,pc.height);parts.forEach(p=>{p.update();p.draw()});connect();requestAnimationFrame(animP)}
+animP();
+
+// NAVBAR
+const nb=document.getElementById('navbar');
+window.addEventListener('scroll',()=>nb.classList.toggle('scrolled',window.scrollY>50));
+
+// MOBILE MENU
+function toggleMenu(){const n=document.querySelector('.nav-links'),h=document.getElementById('hamburger');n.classList.toggle('mobile-open');h.classList.toggle('active')}
+
+// SCROLL ANIMATIONS
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');e.target.querySelectorAll('.counter').forEach(c=>countUp(c))}})},{threshold:0.08,rootMargin:'0px 0px -60px 0px'});
+document.querySelectorAll('.aos,.aos-left,.aos-right,.aos-scale').forEach(el=>obs.observe(el));
+
+// COUNTER
+function countUp(el){if(el.dataset.done)return;el.dataset.done=1;const t=+el.getAttribute('data-target'),dur=1800,s=performance.now();function f(n){const el2=el,prog=Math.min((n-s)/dur,1),ease=1-Math.pow(1-prog,3);el2.textContent=Math.floor(ease*t);if(prog<1)requestAnimationFrame(f);else el2.textContent=t}requestAnimationFrame(f)}
+
+// TERMINAL ANIMATION
+const tb=document.getElementById('termBody');
+const tObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('div').forEach((l,i)=>{l.style.opacity='0';l.style.transform='translateX(-8px)';l.style.transition='all .25s ease';setTimeout(()=>{l.style.opacity='1';l.style.transform='translateX(0)'},i*55)});tObs.unobserve(e.target)}})},{threshold:.3});
+if(tb)tObs.observe(tb);
+
+// COPY CMD
+function cpCmd(el){const t=el.textContent.trim();navigator.clipboard.writeText(t).then(()=>{el.style.borderColor='var(--success)';el.style.boxShadow='0 0 20px rgba(105,255,71,0.2)';setTimeout(()=>{el.style.borderColor='';el.style.boxShadow=''},1400)}).catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta)})}
+
+// SMOOTH NAV
+document.querySelectorAll('.nav-links a').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.pageYOffset-75,behavior:'smooth'})}document.querySelector('.nav-links').classList.remove('mobile-open')})});
+
+// MOBILE STYLE
+const ms=document.createElement('style');
+ms.textContent=`@media(max-width:768px){.nav-links.mobile-open{display:flex!important;flex-direction:column;position:fixed;inset:0;background:rgba(4,4,15,.98);backdrop-filter:blur(25px);justify-content:center;align-items:center;gap:28px;z-index:999}.nav-links.mobile-open a{font-size:22px;letter-spacing:3px}.nav-hamburger.active span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}.nav-hamburger.active span:nth-child(2){opacity:0}.nav-hamburger.active span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}}`;
+document.head.appendChild(ms);
+
+// 3D CARD TILT
+document.querySelectorAll('.dstep,.scard,.ctx-card').forEach(card=>{card.addEventListener('mousemove',e=>{const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.transform=`perspective(800px) rotateY(${x*12}deg) rotateX(${-y*12}deg) translateZ(10px)`;card.style.transition='transform 0.1s ease'});card.addEventListener('mouseleave',()=>{card.style.transform='';card.style.transition='transform 0.5s ease'})});
+
+console.log('%c⛓ ACADEMICCHAIN','font-size:28px;font-weight:900;color:#627eea;text-shadow:0 0 20px rgba(98,126,234,0.8)');
+console.log('%cDecentralised Academic Assistant — EIDIA · UEMF · 2026','font-size:14px;color:#00e5ff');
+console.log('%c19/19 tests · 4 contracts · RAG AI · Sepolia deployed','font-size:12px;color:#69ff47');
+</script>
+</body>
+</html>

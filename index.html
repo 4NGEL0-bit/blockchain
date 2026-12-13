@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blockchain — Projects</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070a12;--card:#0e131f;--border:rgba(255,255,255,0.08);
+    --text:#e6e9f0;--dim:rgba(230,233,240,0.55);--faint:rgba(230,233,240,0.3);
+    --btc:#f7931a;--eth:#627eea;--mr:#10b981;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
+    background-image:radial-gradient(900px 500px at 15% -10%,rgba(98,126,234,0.10),transparent 60%),
+      radial-gradient(800px 500px at 100% 0%,rgba(247,147,26,0.07),transparent 55%),
+      radial-gradient(700px 500px at 50% 120%,rgba(16,185,129,0.08),transparent 60%);}
+  .wrap{max-width:1040px;margin:0 auto;padding:90px 28px 70px}
+  .tag{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--dim);margin-bottom:18px}
+  h1{font-size:clamp(34px,6vw,60px);font-weight:700;line-height:1.05;letter-spacing:-1px;margin-bottom:18px}
+  .lead{font-size:17px;color:var(--dim);max-width:640px;line-height:1.7;margin-bottom:54px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+  .card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);
+    border-radius:16px;padding:28px;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;position:relative;overflow:hidden}
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent)}
+  .card:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 20px 50px rgba(0,0,0,0.4)}
+  .card.btc{--accent:var(--btc)} .card.eth{--accent:var(--eth)} .card.mr{--accent:var(--mr)}
+  .k{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+  .card h2{font-size:21px;font-weight:600;margin-bottom:10px}
+  .card p{font-size:13.5px;color:var(--dim);line-height:1.65;margin-bottom:18px}
+  .meta{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--faint);display:flex;gap:10px;flex-wrap:wrap}
+  .meta span{border:1px solid var(--border);border-radius:5px;padding:3px 8px}
+  .go{margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent)}
+  footer{margin-top:60px;padding-top:26px;border-top:1px solid var(--border);display:flex;justify-content:space-between;
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--faint);flex-wrap:wrap;gap:10px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="tag">Blockchain · Project Collection</div>
+    <h1>Blockchain, built from scratch.</h1>
+    <p class="lead">Three self-contained blockchain projects — a Bitcoin cryptography toolkit, an Ethereum/Solidity academic platform, and a from-scratch mining network. Each lives on its own branch; this page links the showcases.</p>
+
+    <div class="grid">
+      <a class="card btc" href="bitcoin/index.html">
+        <div class="k">Bitcoin · Pure Python</div>
+        <h2>Bitcoin from Scratch</h2>
+        <p>secp256k1 + ECDSA (RFC 6979), Base58Check and Bech32 addresses, BIP32/39/44 HD wallets, and a UTXO proof-of-work mini-chain — no crypto libraries.</p>
+        <div class="meta"><span>Python</span><span>ECDSA</span><span>HD wallets</span><span>UTXO</span></div>
+        <div class="go">Open showcase &rarr;&nbsp;&nbsp;branch: bitcoin</div>
+      </a>
+
+      <a class="card eth" href="academic-assistant/index.html">
+        <div class="k">Ethereum · Solidity</div>
+        <h2>Decentralised Academic Assistant</h2>
+        <p>Four Solidity contracts (OpenZeppelin v5), a Node.js API, a TF-IDF RAG agent and a MetaMask DApp. 19/19 tests, deployed to Sepolia.</p>
+        <div class="meta"><span>Solidity</span><span>Hardhat</span><span>RAG</span><span>Sepolia</span></div>
+        <div class="go">Open showcase &rarr;&nbsp;&nbsp;branch: academic-assistant</div>
+      </a>
+
+      <a class="card mr" href="minerace/index.html">
+        <div class="k">Mining Network · Node.js</div>
+        <h2>MineRace</h2>
+        <p>A balance-model chain with Proof of Work, server and custom bots, a browser DApp with an SVG explorer and Web Worker mining, and a local AI agent. Dockerized.</p>
+        <div class="meta"><span>Node.js</span><span>PoW</span><span>Docker</span><span>Ollama</span></div>
+        <div class="go">Open showcase &rarr;&nbsp;&nbsp;branch: minerace</div>
+      </a>
+    </div>
+
+    <footer>
+      <div>Each project also stands alone on its branch: bitcoin · academic-assistant · minerace</div>
+      <div>&copy; 2026 G.M.I</div>
+    </footer>
+  </div>
+</body>
+</html>
