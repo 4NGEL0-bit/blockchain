@@ -152,8 +152,38 @@ table.tbl th{background:rgba(247,147,26,.07);font:600 12px/1.3 var(--mono);color
 @media(max-width:900px){ .partnav{display:none} .brand .wm{display:none} .content{padding:30px 20px 100px} .sibs a span{display:none} }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
 </style>
+
+<style id="entrance-css">
+.entrance{position:fixed;inset:0;z-index:99999;background:#0e1014;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;transition:opacity .8s ease,visibility .8s ease;font-family:"JetBrains Mono",ui-monospace,monospace}
+.entrance.gone{opacity:0;visibility:hidden;pointer-events:none}
+.ent-loader{position:relative;width:132px;height:132px}
+.ent-ring{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;animation:entspin 2s linear infinite}
+.ent-ring.r1{border-top-color:#f7931a;border-right-color:#f7931a}
+.ent-ring.r2{inset:15px;border-bottom-color:#ffcf5c;border-left-color:#ffcf5c;animation-duration:1.5s;animation-direction:reverse}
+.ent-ring.r3{inset:30px;border-top-color:#f7931a;animation-duration:1s}
+.ent-core{position:absolute;inset:44px;border-radius:50%;background:#f7931a;color:#0e1014;display:flex;
+  align-items:center;justify-content:center;font-size:26px;font-weight:800;animation:entpulse 2s ease-in-out infinite}
+@keyframes entspin{to{transform:rotate(360deg)}}
+@keyframes entpulse{0%,100%{transform:scale(1);box-shadow:0 0 18px rgba(247,147,26,.5)}50%{transform:scale(1.12);box-shadow:0 0 46px rgba(247,147,26,.9)}}
+.ent-text{margin-top:30px;font-size:12px;font-weight:600;letter-spacing:5px;color:#f7931a;text-transform:uppercase;animation:entflick 2s ease-in-out infinite}
+@keyframes entflick{0%,100%{opacity:1}50%{opacity:.55}}
+.ent-bar{width:210px;height:2px;background:rgba(255,255,255,.08);margin-top:16px;border-radius:2px;overflow:hidden}
+.ent-fill{display:block;width:0;height:100%;background:#f7931a;animation:entfill 2.2s ease forwards}
+@keyframes entfill{0%{width:0}70%{width:80%}100%{width:100%}}
+@media(prefers-reduced-motion:reduce){.entrance{display:none!important}}
+</style>
 </head>
 <body>
+<div id="entrance" class="entrance" aria-hidden="true">
+  <div class="ent-loader">
+    <span class="ent-ring r1"></span><span class="ent-ring r2"></span><span class="ent-ring r3"></span>
+    <span class="ent-core">&#8383;</span>
+  </div>
+  <div class="ent-text">Bitcoin &middot; from scratch</div>
+  <div class="ent-bar"><span class="ent-fill"></span></div>
+</div>
+
 <canvas id="bg"></canvas>
 <div class="scrim" id="scrim" onclick="closeAll()"></div>
 <div class="topbar">
@@ -609,6 +639,12 @@ function updatePartNav(){var cur=LESSONS[CUR]?LESSONS[CUR].part:null;document.qu
 window.goPart=goPart;
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();});
 loadDone();renderSide();renderPartNav();updateProgress();go(0);
+</script>
+
+<script>
+(function(){var s=document.getElementById('entrance');if(!s)return;
+ function go(){setTimeout(function(){s.classList.add('gone');setTimeout(function(){s.style.display='none';},900);},1500);}
+ if(document.readyState==='complete')go();else window.addEventListener('load',go);})();
 </script>
 </body>
 </html>
